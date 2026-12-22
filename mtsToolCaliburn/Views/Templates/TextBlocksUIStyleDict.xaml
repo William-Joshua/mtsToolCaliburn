@@ -1,25 +1,63 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
                     xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
                     xmlns:local="clr-namespace:mtsToolCaliburn.Views.Templates">
     <Style x:Key="textbox-primary" TargetType="TextBox">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="Foreground" Value="#343a40"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Padding" Value="8 0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="BorderBrush" Value="#e9ecef"/>
+        <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type TextBox}">
-                    <Border CornerRadius="1" BorderThickness="1" Margin="2"  >
-                        <Border.Style>
-                            <Style>
-                                <Setter Property="Border.BorderBrush" Value="#e9ecef"/>
-                                <Style.Triggers>
-                                    <Trigger Property="Border.IsMouseOver" Value="True">
-                                        <Setter Property="Border.BorderBrush" Value="#80bdff" />
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-                        <TextBox VerticalAlignment="Center" Text="{TemplateBinding Text}" BorderThickness="0" mah:TextBoxHelper.Watermark="{TemplateBinding mah:TextBoxHelper.Watermark}"   mah:TextBoxHelper.WatermarkAlignment="Center"></TextBox>
+                    <Border x:Name="BorderRoot"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="3"
+                            Margin="2"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <!-- 原生输入宿主（无双层 TextBox 嵌套，支持光标、选区、IME 与原生绑定） -->
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"/>
+                            <!-- 自定义水印：可自由修改颜色、字号、字体、透明度与对齐方式 -->
+                            <TextBlock x:Name="WatermarkText"
+                                       Text="{TemplateBinding mah:TextBoxHelper.Watermark}"
+                                       Foreground="#9c9fa6"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       Margin="{TemplateBinding Padding}"
+                                       Padding="2 0 0 0"
+                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                       HorizontalAlignment="Left"
+                                       IsHitTestVisible="False"
+                                       Visibility="Collapsed"/>
+                        </Grid>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="#80bdff"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="#b66dff"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="BorderRoot" Property="Opacity" Value="0.6"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -58,7 +96,13 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-                                <TextBox  VerticalAlignment="Center"  Text="{TemplateBinding Text}" BorderThickness="0" mah:TextBoxHelper.Watermark="{TemplateBinding mah:TextBoxHelper.Watermark}"   mah:TextBoxHelper.WatermarkAlignment="Center"></TextBox>
+                                <TextBox VerticalAlignment="Center"
+                                         Text="{Binding Path=Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         Padding="6 0"
+                                         mah:TextBoxHelper.Watermark="{TemplateBinding mah:TextBoxHelper.Watermark}"
+                                         mah:TextBoxHelper.WatermarkAlignment="Left"/>
                             </Border>
                         </Grid>
                         <Grid Grid.Column="1" Background="#e9ecef" >
@@ -87,7 +131,13 @@
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
-                        <TextBox Height="72" VerticalAlignment="Center" Text="{TemplateBinding Text}"  TextWrapping="Wrap" BorderThickness="0"></TextBox>
+                        <TextBox Height="72"
+                                 VerticalAlignment="Center"
+                                 Text="{Binding Path=Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 TextWrapping="Wrap"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Padding="6 4"/>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
