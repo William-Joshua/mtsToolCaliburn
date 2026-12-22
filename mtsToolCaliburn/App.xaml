@@ -1,4 +1,4 @@
-﻿<Application x:Class="mtsToolCaliburn.App"
+<Application x:Class="mtsToolCaliburn.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:mtsToolCaliburn">
@@ -13,6 +13,8 @@
                 <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml" />
                 <!-- Theme setting -->
                 <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Purple.xaml" />
+                <!-- Semantic Theme Dictionary (Purple / Industrial swappable at runtime) -->
+                <ResourceDictionary Source="pack://application:,,,/Views/Themes/PurpleThemeDict.xaml" />
 
                 <!-- Purple Theme Style -->
                 <ResourceDictionary Source="pack://application:,,,/Views/Templates/GlobalTemplateDict.xaml" />

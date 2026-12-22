@@ -1,0 +1,28 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Purple 默认主题（浅色紫） -->
+    <SolidColorBrush x:Key="ThemeWindowBg" Color="#ffffff"/>
+    <SolidColorBrush x:Key="ThemeTopBarBg" Color="#ffffff"/>
+    <SolidColorBrush x:Key="ThemeSidebarBg" Color="#ffffff"/>
+    <SolidColorBrush x:Key="ThemeWorkspaceBg" Color="#f2edf3"/>
+    <SolidColorBrush x:Key="ThemeCardBg" Color="#ffffff"/>
+    <SolidColorBrush x:Key="ThemeCardBorder" Color="#e6e9ed"/>
+    <SolidColorBrush x:Key="ThemeSurfaceBg" Color="#faf7fc"/>
+
+    <SolidColorBrush x:Key="ThemeTextPrimary" Color="#343a40"/>
+    <SolidColorBrush x:Key="ThemeTextSecondary" Color="#6c757d"/>
+    <SolidColorBrush x:Key="ThemeTextMuted" Color="#9c9fa6"/>
+    <SolidColorBrush x:Key="ThemeNavText" Color="#3e4b5b"/>
+    <SolidColorBrush x:Key="ThemeNavIcon" Color="#bba8bf"/>
+
+    <SolidColorBrush x:Key="ThemeAccentBrush" Color="#b66dff"/>
+    <SolidColorBrush x:Key="ThemeAccentSecondaryBrush" Color="#1bcfb4"/>
+
+    <SolidColorBrush x:Key="ThemeInputBg" Color="#ffffff"/>
+    <SolidColorBrush x:Key="ThemeInputBorder" Color="#e9ecef"/>
+    <SolidColorBrush x:Key="ThemeTableRowBg" Color="#ffffff"/>
+    <SolidColorBrush x:Key="ThemeTableBorder" Color="#e6e9ed"/>
+    <SolidColorBrush x:Key="ThemeHoverBg" Color="#f2edf3"/>
+
+    <CornerRadius x:Key="ThemeCardCornerRadius">4</CornerRadius>
+</ResourceDictionary>

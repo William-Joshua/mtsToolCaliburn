@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="mtsToolCaliburn.Views.Templates.PurpleGenericTemplateView"
+<UserControl x:Class="mtsToolCaliburn.Views.Templates.PurpleGenericTemplateView"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -22,7 +22,7 @@
                     <ColumnDefinition></ColumnDefinition>
                     <ColumnDefinition></ColumnDefinition>
                 </Grid.ColumnDefinitions>
-                <Label Content='{Binding NavPageTitle}' VerticalAlignment="Center" Foreground="#343a40" FontSize="18" FontFamily="ubuntu-medium" FontWeight="Medium"></Label>
+                <Label Content='{Binding NavPageTitle}' VerticalAlignment="Center" Foreground="{DynamicResource ThemeTextPrimary}" FontSize="18" FontFamily="ubuntu-medium" FontWeight="Medium"></Label>
                 <Grid Grid.Column="1">
                     <StackPanel Margin="10 0" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <Label >
@@ -40,7 +40,7 @@
                 <ContentControl x:Name="NavTabPage"></ContentControl>
             </Grid>
         </Grid>
-        <Border Grid.Row="1" BorderBrush="#e7dee9"  BorderThickness="0 1 0 0">
+        <Border Grid.Row="1" BorderBrush="{DynamicResource ThemeCardBorder}"  BorderThickness="0 1 0 0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition></ColumnDefinition>

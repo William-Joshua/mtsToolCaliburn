@@ -1,27 +1,28 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:mtsToolCaliburn.Views">
 
     <Style x:Key="container" TargetType="Border">
-        <Setter Property="CornerRadius" Value="3"></Setter>
-        <Setter Property="BorderThickness" Value="1"></Setter>
-        <Setter Property="Background" Value="#ffffff"></Setter>
+        <Setter Property="CornerRadius" Value="{DynamicResource ThemeCardCornerRadius}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ThemeCardBorder}"/>
+        <Setter Property="Background" Value="{DynamicResource ThemeCardBg}"/>
     </Style>
     <Style x:Key="socialiconcontainer" TargetType="Border">
-        <Setter Property="CornerRadius" Value="3"></Setter>
-        <Setter Property="Background" Value="#ffffff"></Setter>
+        <Setter Property="CornerRadius" Value="{DynamicResource ThemeCardCornerRadius}"/>
+        <Setter Property="Background" Value="{DynamicResource ThemeCardBg}"/>
     </Style>
     <!-- Grid Style -->
     <Style x:Key="bg-secondary" TargetType="Grid">
-        <Setter Property="Background" Value="#c3bdbd"></Setter>
+        <Setter Property="Background" Value="{DynamicResource ThemeSurfaceBg}"/>
     </Style>
 
     <Style x:Key="form-label" TargetType="Label">
-        <Setter Property="FontSize" Value="14px"></Setter>
-        <Setter Property="FontFamily" Value="ubuntu-medium"></Setter>
-        <Setter Property="Foreground" Value="#343a40"></Setter>
-        <Setter Property="VerticalAlignment" Value="Center"></Setter>
-        <Setter Property="HorizontalAlignment" Value="Left"></Setter>
-        <Setter Property="Margin" Value="5"></Setter>
+        <Setter Property="FontSize" Value="14px"/>
+        <Setter Property="FontFamily" Value="ubuntu-medium"/>
+        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Margin" Value="5"/>
     </Style>
 </ResourceDictionary>

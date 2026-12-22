@@ -14,7 +14,8 @@
             <RowDefinition Height="{Binding TopBarRowHeight}"></RowDefinition>
             <RowDefinition Height="*"></RowDefinition>
         </Grid.RowDefinitions>
-        <Grid Grid.Row="0" Visibility="{Binding TopBarVisibility}">
+        <Grid Grid.Row="0" Visibility="{Binding TopBarVisibility}" Background="{DynamicResource ThemeTopBarBg}"
+              cal:Message.Attach="[Event MouseLeftButtonDown] = [Action DragWindow($source, $eventArgs)]">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="logoCol" Width="{Binding NavBarColumnWidth}" />
                 <ColumnDefinition Width ="*" />
@@ -98,6 +99,24 @@
                     <Grid Width="180" DockPanel.Dock="Right" Background="Transparent">
                         <ContentControl x:Name="LoginUserCardInfo"></ContentControl>
                     </Grid>
+                    <!-- 主题实时切换按钮（Purple / Industrial 工业风） -->
+                    <Button DockPanel.Dock="Right"
+                            Height="30"
+                            Padding="12 0"
+                            Margin="0 0 10 0"
+                            VerticalAlignment="Center"
+                            Cursor="Hand"
+                            Background="{DynamicResource ThemeSurfaceBg}"
+                            Foreground="{DynamicResource ThemeAccentBrush}"
+                            BorderBrush="{DynamicResource ThemeAccentBrush}"
+                            BorderThickness="1"
+                            ToolTip="实时切换 Purple / Industrial 工业风主题"
+                            cal:Message.Attach="[Event Click] = [Action ToggleTheme()]">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="PaletteOutline" Width="13" Height="13" VerticalAlignment="Center" Margin="0 0 6 0"/>
+                            <TextBlock Text="{Binding ThemeToggleText}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <Grid></Grid>
                 </DockPanel>
             </Grid>
@@ -108,10 +127,10 @@
                     <ColumnDefinition Width="{Binding NavBarColumnWidth}" />
                     <ColumnDefinition Width ="*" />
                 </Grid.ColumnDefinitions>
-                <Grid Grid.Column="0" Visibility="{Binding NavBarVisibility}">
+                <Grid Grid.Column="0" Visibility="{Binding NavBarVisibility}" Background="{DynamicResource ThemeSidebarBg}">
                     <ContentControl x:Name="NavBarItem"></ContentControl>
                 </Grid>
-                <Grid Grid.Column="1" Background="#f2edf3">
+                <Grid Grid.Column="1" Background="{DynamicResource ThemeWorkspaceBg}">
                     <ContentControl x:Name="MainWindow" ></ContentControl>
                 </Grid>
             </Grid>

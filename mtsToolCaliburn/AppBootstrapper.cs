@@ -38,6 +38,7 @@ namespace mtsToolCaliburn
             _container.Singleton<IScreenFactory, ScreenFactory>();
             _container.Singleton<IDialogService, MahAppsDialogService>();
             _container.Singleton<IPermissionService, PermissionService>();
+            _container.Singleton<IThemeService, ThemeService>();
         }
 
         private void ConfigureRepositories()

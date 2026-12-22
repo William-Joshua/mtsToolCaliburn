@@ -75,6 +75,8 @@
     <Compile Include="Commons\MouseWheelBubbleBehavior.cs" />
     <Compile Include="Commons\PermissionService.cs" />
     <Compile Include="Commons\IPermissionService.cs" />
+    <Compile Include="Commons\IThemeService.cs" />
+    <Compile Include="Commons\ThemeService.cs" />
     <Compile Include="Commons\ScreenFactory.cs" />
     <Compile Include="Commons\DataTable\AutoFilterBehavior.cs" />
     <Compile Include="Commons\DataTable\AutoFilterCellViewModel.cs" />
@@ -363,6 +365,14 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Templates\TextBlocksUIStyleDict.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Themes\IndustrialThemeDict.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Themes\PurpleThemeDict.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

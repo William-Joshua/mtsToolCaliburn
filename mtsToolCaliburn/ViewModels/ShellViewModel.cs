@@ -16,6 +16,7 @@ namespace mtsToolCaliburn
     public class ShellViewModel : Conductor<Screen>, IShell
     {
         private readonly IScreenFactory _screenFactory;
+        private readonly IThemeService _themeService;
 
         public NavigateBarViewModel NavBarItem { get; }
         public LoginUserCardViewModel LoginUserCardInfo { get; }
@@ -165,11 +166,30 @@ namespace mtsToolCaliburn
         public ShellViewModel(
             NavigateBarViewModel navBarItem,
             LoginUserCardViewModel loginUserCardInfo,
-            IScreenFactory screenFactory)
+            IScreenFactory screenFactory,
+            IThemeService themeService)
         {
             NavBarItem = navBarItem ?? throw new ArgumentNullException(nameof(navBarItem));
             LoginUserCardInfo = loginUserCardInfo ?? throw new ArgumentNullException(nameof(loginUserCardInfo));
             _screenFactory = screenFactory ?? throw new ArgumentNullException(nameof(screenFactory));
+            _themeService = themeService ?? throw new ArgumentNullException(nameof(themeService));
+        }
+
+        public bool IsIndustrialTheme
+        {
+            get { return _themeService.CurrentTheme == AppThemeKind.Industrial; }
+        }
+
+        public string ThemeToggleText
+        {
+            get { return IsIndustrialTheme ? "工业风 · 切换 Purple" : "Purple · 切换工业风"; }
+        }
+
+        public void ToggleTheme()
+        {
+            _themeService.ToggleTheme();
+            NotifyOfPropertyChange(() => IsIndustrialTheme);
+            NotifyOfPropertyChange(() => ThemeToggleText);
         }
 
         protected override async Task OnInitializedAsync(CancellationToken cancellationToken)
@@ -286,17 +306,74 @@ namespace mtsToolCaliburn
             }
         }
 
-        #region 主窗体缩放
+        #region 主窗体缩放与拖拽
+        public void DragWindow(object sender, MouseButtonEventArgs e)
+        {
+            if (e == null || e.Handled || e.ChangedButton != MouseButton.Left)
+            {
+                return;
+            }
+
+            // 注意：必须用 sender（顶栏 Grid 本身）作为 stopAt，不能用 e.Source（e.Source 是被点中的子元素）
+            DependencyObject topBar = sender as DependencyObject;
+            if (e.OriginalSource is DependencyObject src && IsInsideInteractiveControl(src, topBar))
+            {
+                return;
+            }
+
+            if (e.ClickCount == 2)
+            {
+                WindowFullScreen();
+                return;
+            }
+
+            Window mainWindow = Application.Current != null ? Application.Current.MainWindow : null;
+            if (mainWindow != null && e.LeftButton == MouseButtonState.Pressed)
+            {
+                if (mainWindow.WindowState == WindowState.Maximized)
+                {
+                    mainWindow.WindowState = WindowState.Normal;
+                    _fullScreenState = ScreenState.Normal;
+                }
+                mainWindow.DragMove();
+            }
+        }
+
+        private static bool IsInsideInteractiveControl(DependencyObject current, DependencyObject stopAt)
+        {
+            while (current != null && !ReferenceEquals(current, stopAt))
+            {
+                if (current is System.Windows.Controls.Primitives.ButtonBase
+                    || current is TextBox
+                    || current is ComboBox
+                    || !string.IsNullOrEmpty(Message.GetAttach(current)))
+                {
+                    return true;
+                }
+
+                current = current is Visual || current is System.Windows.Media.Media3D.Visual3D
+                    ? VisualTreeHelper.GetParent(current)
+                    : LogicalTreeHelper.GetParent(current);
+            }
+            return false;
+        }
+
         public void WindowFullScreen()
         {
-            if (_fullScreenState != ScreenState.Max)
+            Window mainWindow = Application.Current != null ? Application.Current.MainWindow : null;
+            if (mainWindow == null)
             {
-                Application.Current.MainWindow.WindowState = WindowState.Maximized;
+                return;
+            }
+
+            if (mainWindow.WindowState != WindowState.Maximized)
+            {
+                mainWindow.WindowState = WindowState.Maximized;
                 _fullScreenState = ScreenState.Max;
             }
             else
             {
-                Application.Current.MainWindow.WindowState = WindowState.Normal;
+                mainWindow.WindowState = WindowState.Normal;
                 _fullScreenState = ScreenState.Normal;
             }
         }

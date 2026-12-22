@@ -13,12 +13,13 @@
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="Height" Value="44" />
         <Setter Property="FontWeight" Value="Black" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type DataGridColumnHeader}">
                     <Grid Margin="2">
                         <Border x:Name="columnHeaderBorder"
-						        BorderThickness="0 0 0 1" BorderBrush="#e6e9ed" Background="{x:Null}">
+						        BorderThickness="0 0 0 1" BorderBrush="{DynamicResource ThemeTableBorder}" Background="{x:Null}">
                             <DockPanel>
                                 <ContentPresenter  HorizontalAlignment="Left" VerticalAlignment="Center" />
                             </DockPanel>
@@ -91,25 +92,28 @@
         </Setter>
     </Style>
     <Style TargetType="{x:Type DataGridCell}">
-        <Style.Triggers>
-            <Trigger Property="DataGridCell.IsSelected" Value="True">
-                <Setter Property="Foreground" Value="#212529" />
-            </Trigger>
-        </Style.Triggers>
+        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type DataGridCell}">
                     <Grid Height="58px">
-                        <Border BorderThickness="0 0 0 1" BorderBrush="#e6e9ed" Background="{x:Null}">
+                        <Border BorderThickness="0 0 0 1" BorderBrush="{DynamicResource ThemeTableBorder}" Background="{x:Null}">
                             <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left" TextBlock.FontFamily="ubuntu-regular" TextBlock.FontSize="14px" />
                         </Border>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <Trigger Property="DataGridCell.IsSelected" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style x:Key="table-primary" TargetType="{x:Type DataGrid}">
-        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+        <Setter Property="Background" Value="{DynamicResource ThemeTableRowBg}"/>
+        <Setter Property="RowBackground" Value="{DynamicResource ThemeTableRowBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}" />
         <Setter Property="RowDetailsVisibilityMode" Value="VisibleWhenSelected" />
         <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
         <Setter Property="ScrollViewer.PanningMode" Value="Both" />
@@ -334,8 +338,8 @@
                                         <!-- Row 1: 独立过滤行（首行条件过滤：运算符选择 + 值输入） -->
                                         <Border Grid.Row="1"
                                                 Grid.Column="1"
-                                                Background="#faf7fc"
-                                                BorderBrush="#e6e9ed"
+                                                Background="{DynamicResource ThemeSurfaceBg}"
+                                                BorderBrush="{DynamicResource ThemeTableBorder}"
                                                 BorderThickness="0 0 0 1"
                                                 Padding="0 5">
                                             <ItemsControl ItemsSource="{Binding Path=(dt:AutoFilterBehavior.FilterCells), RelativeSource={RelativeSource AncestorType=DataGrid}}">
