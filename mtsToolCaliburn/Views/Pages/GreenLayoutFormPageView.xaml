@@ -1,0 +1,276 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.GreenLayoutFormPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:cal="http://www.caliburnproject.org"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             mc:Ignorable="d"
+             d:DesignHeight="680" d:DesignWidth="1120">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="170"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="310"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧：楼层堆叠导航 -->
+        <Border Grid.Column="0" Style="{StaticResource container}" Margin="0 0 12 0">
+            <StackPanel Margin="12">
+                <Label Style="{StaticResource card-title}" Content="楼层" Padding="0 0 0 4"/>
+                <TextBlock Text="点击切换楼层温度图" FontSize="11" Foreground="#6c757d" Margin="0 0 0 12"/>
+
+                <ItemsControl ItemsSource="{Binding Floors}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Margin="0 0 0 8"
+                                    Cursor="Hand"
+                                    cal:Message.Attach="[Event Click] = [Action SelectFloor($dataContext)]">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="FloorCard"
+                                                Background="#f8f6fa"
+                                                BorderBrush="#e5ddec"
+                                                BorderThickness="1.5"
+                                                CornerRadius="6"
+                                                Padding="10 10">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <DockPanel Grid.Row="0">
+                                                    <TextBlock Text="{Binding Code}" FontSize="15" FontWeight="Bold" Foreground="#343a40" DockPanel.Dock="Left"/>
+                                                    <Border Background="#e1f9f4" CornerRadius="8" Padding="6 1" HorizontalAlignment="Right">
+                                                        <TextBlock Text="{Binding AvgTempBadge}" FontSize="11" FontWeight="SemiBold" Foreground="#0d9f8a"/>
+                                                    </Border>
+                                                </DockPanel>
+                                                <TextBlock Grid.Row="1" Text="{Binding Name}" FontSize="11.5" Foreground="#6c757d" Margin="0 3 0 0"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="FloorCard" Property="BorderBrush" Value="#1bcfb4"/>
+                                            </Trigger>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter TargetName="FloorCard" Property="Background" Value="#e9fbf7"/>
+                                                <Setter TargetName="FloorCard" Property="BorderBrush" Value="#1bcfb4"/>
+                                                <Setter TargetName="FloorCard" Property="BorderThickness" Value="2"/>
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- 中间：绿建楼层区域温度平面图 -->
+        <Border Grid.Column="1" Style="{StaticResource container}" Margin="0 0 12 0">
+            <Grid Margin="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" Margin="0 0 0 8">
+                    <Label Style="{StaticResource card-title}" Content="{Binding FloorTitleText}" Padding="0" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                    <Button Style="{StaticResource btn-outline-success}"
+                            Content="刷新传感器"
+                            Height="28" Padding="12 0"
+                            HorizontalAlignment="Right"
+                            Cursor="Hand"
+                            cal:Message.Attach="[Event Click] = [Action RefreshTelemetry()]"/>
+                </DockPanel>
+
+                <!-- 温度色阶图例 -->
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0 0 0 12">
+                    <Border Width="14" Height="10" Background="#d6ecff" BorderBrush="#4da3ff" BorderThickness="1" CornerRadius="2" Margin="0 0 4 0"/>
+                    <TextBlock Text="&lt;22°C 偏凉" FontSize="11.5" Foreground="#6c757d" Margin="0 0 14 0"/>
+                    <Border Width="14" Height="10" Background="#d4f7ef" BorderBrush="#1bcfb4" BorderThickness="1" CornerRadius="2" Margin="0 0 4 0"/>
+                    <TextBlock Text="22–24.5°C 舒适" FontSize="11.5" Foreground="#6c757d" Margin="0 0 14 0"/>
+                    <Border Width="14" Height="10" Background="#fff2cc" BorderBrush="#f4b400" BorderThickness="1" CornerRadius="2" Margin="0 0 4 0"/>
+                    <TextBlock Text="24.5–26.5°C 偏暖" FontSize="11.5" Foreground="#6c757d" Margin="0 0 14 0"/>
+                    <Border Width="14" Height="10" Background="#ffd8e0" BorderBrush="#fe5c7c" BorderThickness="1" CornerRadius="2" Margin="0 0 4 0"/>
+                    <TextBlock Text="&gt;26.5°C 高温告警" FontSize="11.5" Foreground="#6c757d"/>
+                </StackPanel>
+
+                <!-- 建筑楼层平面图区域容器 -->
+                <Border Grid.Row="2"
+                        Background="#f5f7f6"
+                        BorderBrush="#dce5e2"
+                        BorderThickness="2"
+                        CornerRadius="8"
+                        Padding="10"
+                        MinHeight="440">
+                    <ItemsControl ItemsSource="{Binding SelectedFloor.Zones}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                </Grid>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Grid.Row" Value="{Binding GridRow}"/>
+                                <Setter Property="Grid.Column" Value="{Binding GridColumn}"/>
+                                <Setter Property="Grid.RowSpan" Value="{Binding RowSpan}"/>
+                                <Setter Property="Grid.ColumnSpan" Value="{Binding ColSpan}"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Margin="6"
+                                        Cursor="Hand"
+                                        HorizontalContentAlignment="Stretch"
+                                        VerticalContentAlignment="Stretch"
+                                        cal:Message.Attach="[Event Click] = [Action SelectZone($dataContext)]">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="ZoneBox"
+                                                    Background="{Binding ZoneBackgroundBrush}"
+                                                    BorderBrush="{Binding ZoneBorderBrush}"
+                                                    BorderThickness="1.8"
+                                                    CornerRadius="6"
+                                                    Padding="14">
+                                                <Grid>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto"/>
+                                                        <RowDefinition Height="*"/>
+                                                        <RowDefinition Height="Auto"/>
+                                                    </Grid.RowDefinitions>
+
+                                                    <DockPanel Grid.Row="0">
+                                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="#2c3e50" DockPanel.Dock="Left"/>
+                                                        <TextBlock Text="{Binding Id}" FontSize="11" FontFamily="Consolas" Foreground="#6c757d" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                    </DockPanel>
+
+                                                    <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                        <TextBlock Text="{Binding TemperatureText}" FontSize="28" FontWeight="Bold" Foreground="#2c3e50" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding ThermalStatus}" FontSize="12" Foreground="#495057" HorizontalAlignment="Center" Margin="0 2 0 0"/>
+                                                    </StackPanel>
+
+                                                    <DockPanel Grid.Row="2">
+                                                        <TextBlock Text="{Binding HumidityText, StringFormat=湿度 {0}}" FontSize="11.5" Foreground="#495057" DockPanel.Dock="Left"/>
+                                                        <TextBlock Text="{Binding EnergyText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#343a40" HorizontalAlignment="Right"/>
+                                                    </DockPanel>
+                                                </Grid>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter TargetName="ZoneBox" Property="BorderThickness" Value="3.2"/>
+                                                    <Setter TargetName="ZoneBox" Property="Effect">
+                                                        <Setter.Value>
+                                                            <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.25"/>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 右侧：楼层汇总 + 选中区域详情 + 区域能耗柱状图 -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="12"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="12"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- 楼层能耗 KPI -->
+            <Border Grid.Row="0" Style="{StaticResource container}">
+                <StackPanel Margin="14">
+                    <DockPanel Margin="0 0 0 8">
+                        <Label Style="{StaticResource card-title}" Content="楼层指标汇总" Padding="0" DockPanel.Dock="Left"/>
+                        <Border Background="#e1f9f4" CornerRadius="10" Padding="8 2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding SelectedFloor.Rating, StringFormat=绿建 {0}}" FontSize="11" FontWeight="Bold" Foreground="#0d9f8a"/>
+                        </Border>
+                    </DockPanel>
+                    <UniformGrid Columns="3">
+                        <StackPanel>
+                            <TextBlock Text="平均温度" FontSize="11" Foreground="#6c757d"/>
+                            <TextBlock Text="{Binding SelectedFloor.AvgTemperature, StringFormat={}{0:F1}°C}" FontSize="16" FontWeight="Bold" Foreground="#343a40"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="平均湿度" FontSize="11" Foreground="#6c757d"/>
+                            <TextBlock Text="{Binding SelectedFloor.AvgHumidity, StringFormat={}{0:F0}%}" FontSize="16" FontWeight="Bold" Foreground="#198ae3"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="总能耗" FontSize="11" Foreground="#6c757d"/>
+                            <TextBlock Text="{Binding SelectedFloor.TotalEnergyKwh, StringFormat={}{0:F1}}" FontSize="16" FontWeight="Bold" Foreground="#0d9f8a"/>
+                        </StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- 选中区域详情 -->
+            <Border Grid.Row="2" Style="{StaticResource container}">
+                <StackPanel Margin="14">
+                    <Label Style="{StaticResource card-title}" Content="{Binding SelectedZone.Name, FallbackValue=区域详情}" Padding="0 0 0 8"/>
+                    <UniformGrid Columns="2" Margin="0 0 0 4">
+                        <StackPanel Margin="0 0 0 6">
+                            <TextBlock Text="当前温度" FontSize="11" Foreground="#6c757d"/>
+                            <TextBlock Text="{Binding SelectedZone.TemperatureText}" FontSize="14" FontWeight="SemiBold" Foreground="#343a40"/>
+                        </StackPanel>
+                        <StackPanel Margin="0 0 0 6">
+                            <TextBlock Text="相对湿度" FontSize="11" Foreground="#6c757d"/>
+                            <TextBlock Text="{Binding SelectedZone.HumidityText}" FontSize="14" FontWeight="SemiBold" Foreground="#343a40"/>
+                        </StackPanel>
+                        <StackPanel Margin="0 0 0 6">
+                            <TextBlock Text="区域能耗" FontSize="11" Foreground="#6c757d"/>
+                            <TextBlock Text="{Binding SelectedZone.EnergyText}" FontSize="14" FontWeight="SemiBold" Foreground="#0d9f8a"/>
+                        </StackPanel>
+                        <StackPanel Margin="0 0 0 6">
+                            <TextBlock Text="CO₂ 浓度" FontSize="11" Foreground="#6c757d"/>
+                            <TextBlock Text="{Binding SelectedZone.Co2Ppm, StringFormat={}{0} ppm}" FontSize="14" FontWeight="SemiBold" Foreground="#343a40"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="区域人数" FontSize="11" Foreground="#6c757d"/>
+                            <TextBlock Text="{Binding SelectedZone.Occupancy, StringFormat={}{0} 人}" FontSize="14" FontWeight="SemiBold" Foreground="#343a40"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="空调状态" FontSize="11" Foreground="#6c757d"/>
+                            <TextBlock Text="{Binding SelectedZone.HvacStatus}" FontSize="14" FontWeight="SemiBold" Foreground="#8e44ad"/>
+                        </StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- 区域能耗对比条形图 -->
+            <Border Grid.Row="4" Style="{StaticResource container}">
+                <Grid Margin="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Label Grid.Row="0" Style="{StaticResource card-title}" Content="区域能耗分布 (kWh)" Padding="0 0 0 6"/>
+                    <lvc:CartesianChart Grid.Row="1"
+                                        MinHeight="190"
+                                        Series="{Binding EnergySeries}"
+                                        YAxes="{Binding EnergyYAxes}"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
