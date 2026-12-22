@@ -1,0 +1,103 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.DynamicTablePageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:cal="http://www.caliburnproject.org"
+             xmlns:dt="clr-namespace:mtsToolCaliburn.Commons.DataTable"
+             mc:Ignorable="d"
+             d:DesignHeight="620" d:DesignWidth="960">
+    <Grid>
+        <Border Style="{StaticResource container}">
+            <Grid Margin="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- 顶部：标题 + 数据表切换（模拟从数据库动态加载不同主/子表结构） -->
+                <DockPanel Grid.Row="0" Margin="0 0 0 8">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                        <Label Style="{StaticResource card-title}" Content="Dynamic Data Table" Padding="0" VerticalAlignment="Center"/>
+                        <TextBlock Text="数据源表：" Foreground="#6c757d" FontSize="13" VerticalAlignment="Center" Margin="20 0 6 0"/>
+                        <ComboBox Style="{StaticResource select-primary}"
+                                  ItemsSource="{Binding AvailableTables}"
+                                  SelectedItem="{Binding SelectedTableName}"
+                                  Width="150"/>
+                        <Button Style="{StaticResource btn-outline-primary}"
+                                Content="Reload"
+                                Height="28"
+                                Padding="12 0"
+                                Margin="8 0 0 0"
+                                Cursor="Hand"
+                                cal:Message.Attach="[Event Click] = [Action ReloadCurrentTable()]"/>
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding SchemaSummary}"
+                               Foreground="#6c757d"
+                               FontSize="12"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+
+                <!-- 独立过滤栏（每页条数 + 全局搜索） -->
+                <ContentControl Grid.Row="1" cal:View.Model="{Binding Table.FilterBar}"/>
+
+                <!-- 全动态主表：主表列、首行 '>' 展开列与子表列均自动从数据库元数据生成 -->
+                <DataGrid Grid.Row="2"
+                          Margin="0 6"
+                          Style="{StaticResource table-autofilter}"
+                          RowStyle="{StaticResource ExpandableDataGridRowStyle}"
+                          RowDetailsVisibilityMode="Collapsed"
+                          dt:AutoFilterBehavior.Controller="{Binding Table}"
+                          dt:DynamicColumnsBehavior.EnableRowDetailsToggle="True"
+                          dt:DynamicColumnsBehavior.Columns="{Binding Columns}"
+                          ItemsSource="{Binding Table.Items}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True"
+                          GridLinesVisibility="None">
+                    <!-- 自动绑定子表模板：子表表头与字段绑定同样由 DetailColumns 自动生成 -->
+                    <DataGrid.RowDetailsTemplate>
+                        <DataTemplate>
+                            <Border Margin="36 4 12 10"
+                                    Padding="12 10"
+                                    HorizontalAlignment="Stretch"
+                                    Background="#faf7fc"
+                                    BorderBrush="#1bcfb4"
+                                    BorderThickness="3 1 1 1"
+                                    CornerRadius="0 4 4 0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0"
+                                               Text="关联明细（子表表头由数据库元数据自动生成）"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="#0d9f8a"
+                                               Margin="0 0 0 6"/>
+                                    <DataGrid Grid.Row="1"
+                                              Style="{StaticResource table-detail}"
+                                              dt:DynamicColumnsBehavior.Columns="{Binding DetailColumns}"
+                                              ItemsSource="{Binding DetailRows}"
+                                              AutoGenerateColumns="False"
+                                              CanUserAddRows="False"
+                                              IsReadOnly="True"
+                                              GridLinesVisibility="None"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </DataGrid.RowDetailsTemplate>
+                </DataGrid>
+
+                <!-- 独立分页栏 -->
+                <ContentControl Grid.Row="3" cal:View.Model="{Binding Table.PaginationBar}"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

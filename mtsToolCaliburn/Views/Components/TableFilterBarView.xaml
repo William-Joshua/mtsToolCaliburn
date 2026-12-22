@@ -1,0 +1,40 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Components.TableFilterBarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+             xmlns:iconpacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:cal="http://www.caliburnproject.org"
+             mc:Ignorable="d"
+             d:DesignHeight="48" d:DesignWidth="760">
+    <Grid Margin="0 6">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧：每页条数 -->
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Grid.Column="0">
+            <Label Content="Show" Style="{StaticResource body-text}" VerticalAlignment="Center"/>
+            <ComboBox Style="{StaticResource select-primary}"
+                      ItemsSource="{Binding PageSizeOptions}"
+                      SelectedItem="{Binding SelectedPageSizeOption}"
+                      DisplayMemberPath="Label"
+                      Width="64"
+                      Margin="4 0"/>
+            <Label Content="entries" Style="{StaticResource body-text}" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- 中间：业务扩展筛选插槽 -->
+        <ContentControl Grid.Column="1"
+                        Content="{Binding ExtraFilterContent}"
+                        VerticalAlignment="Center"
+                        Margin="12 0"/>
+
+        <!-- 右侧：全局搜索框 + 清空/搜索按钮 -->
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Grid.Column="2">
+        </StackPanel>
+    </Grid>
+</UserControl>

@@ -1,7 +1,8 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
                     xmlns:iconpacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+                    xmlns:dt="clr-namespace:mtsToolCaliburn.Commons.DataTable"
                     xmlns:local="clr-namespace:mtsToolCaliburn.Views.Templates">
     <!--表格主题色-->
     <SolidColorBrush x:Key="table-theme-color" Color="#b66dff"/>
@@ -196,6 +197,396 @@
                         </ScrollViewer>
                     </Border>
                 </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 独立过滤行运算符下拉框样式（紧凑符号按钮 + 宽下拉选项列表） -->
+    <Style x:Key="AutoFilterOperatorComboBoxStyle" TargetType="{x:Type ComboBox}">
+        <Setter Property="Width" Value="28"/>
+        <Setter Property="Height" Value="26"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBox}">
+                    <Grid>
+                        <ToggleButton x:Name="ToggleButton"
+                                      Focusable="False"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                      ClickMode="Press">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="BtnBorder"
+                                            Background="#f2edf3"
+                                            BorderBrush="#e0d6e6"
+                                            BorderThickness="0 0 1 0"
+                                            CornerRadius="3 0 0 3">
+                                        <TextBlock Text="{Binding SelectedItem.Symbol, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                   Foreground="#8e44ad"
+                                                   FontWeight="Bold"
+                                                   FontSize="12"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="BtnBorder" Property="Background" Value="#e5d4f7"/>
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="BtnBorder" Property="Background" Value="#b66dff"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+
+                        <Popup IsOpen="{TemplateBinding IsDropDownOpen}"
+                               Placement="Bottom"
+                               AllowsTransparency="True"
+                               Focusable="False"
+                               PopupAnimation="Fade">
+                            <Border Background="White"
+                                    BorderBrush="#d8cde0"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Margin="0 2 0 0"
+                                    Padding="2"
+                                    MinWidth="175">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="10" Opacity="0.14" ShadowDepth="2"/>
+                                </Border.Effect>
+                                <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                                    <StackPanel IsItemsHost="True"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="ComboBoxItem">
+                    <Setter Property="Padding" Value="8 5"/>
+                    <Setter Property="Cursor" Value="Hand"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ComboBoxItem">
+                                <Border x:Name="ItemBg" Background="Transparent" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="ItemBg" Property="Background" Value="#f2edf3"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="ItemBg" Property="Background" Value="#e8d8fb"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Symbol}" Width="24" FontWeight="Bold" Foreground="#8e44ad" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding DisplayName}" Foreground="#343a40" FontSize="12" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 带独立过滤行（DevExpress Auto Filter Row 风格）的 DataGrid 样式 -->
+    <Style x:Key="table-autofilter" TargetType="{x:Type DataGrid}" BasedOn="{StaticResource table-primary}">
+        <Setter Property="ColumnHeaderStyle" Value="{StaticResource table-arrow-hearder}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DataGrid}">
+                    <Border BorderBrush="{TemplateBinding BorderBrush}"
+                            Padding="{TemplateBinding Padding}">
+                        <ScrollViewer x:Name="tableScrollViewer" Focusable="False">
+                            <ScrollViewer.Template>
+                                <ControlTemplate TargetType="{x:Type ScrollViewer}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <!-- Row 0: 干净的表头行 -->
+                                        <DataGridColumnHeadersPresenter x:Name="columnHeadersPresenter"
+                                                                        Grid.Row="0"
+                                                                        Grid.Column="1"/>
+
+                                        <!-- Row 1: 独立过滤行（首行条件过滤：运算符选择 + 值输入） -->
+                                        <Border Grid.Row="1"
+                                                Grid.Column="1"
+                                                Background="#faf7fc"
+                                                BorderBrush="#e6e9ed"
+                                                BorderThickness="0 0 0 1"
+                                                Padding="0 5">
+                                            <ItemsControl ItemsSource="{Binding Path=(dt:AutoFilterBehavior.FilterCells), RelativeSource={RelativeSource AncestorType=DataGrid}}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Width="{Binding Column.ActualWidth}" VerticalAlignment="Center">
+                                                            <Border Margin="3 0 6 0"
+                                                                    Height="28"
+                                                                    Background="White"
+                                                                    BorderBrush="#dcd3e4"
+                                                                    BorderThickness="1"
+                                                                    CornerRadius="4">
+                                                                <Border.Style>
+                                                                    <Style TargetType="Border">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsFilterable}" Value="False">
+                                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Border.Style>
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                    </Grid.ColumnDefinitions>
+
+                                                                    <ComboBox Grid.Column="0"
+                                                                              Style="{StaticResource AutoFilterOperatorComboBoxStyle}"
+                                                                              ItemsSource="{Binding AvailableOperators}"
+                                                                              SelectedItem="{Binding SelectedOperator}"
+                                                                              ToolTip="{Binding SelectedOperator.DisplayName}"/>
+
+                                                                    <TextBox Grid.Column="1"
+                                                                             Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
+                                                                             BorderThickness="0"
+                                                                             Background="Transparent"
+                                                                             VerticalContentAlignment="Center"
+                                                                             Padding="5 0"
+                                                                             FontSize="12"
+                                                                             Foreground="#343a40"
+                                                                             mah:TextBoxHelper.Watermark="Filter..."/>
+
+                                                                    <Button Grid.Column="2"
+                                                                            Command="{Binding ClearCommand}"
+                                                                            Width="20"
+                                                                            Background="Transparent"
+                                                                            BorderThickness="0"
+                                                                            Cursor="Hand"
+                                                                            ToolTip="清除条件">
+                                                                        <Button.Style>
+                                                                            <Style TargetType="Button">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                                <Style.Triggers>
+                                                                                    <DataTrigger Binding="{Binding HasFilterText}" Value="False">
+                                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                    </DataTrigger>
+                                                                                </Style.Triggers>
+                                                                            </Style>
+                                                                        </Button.Style>
+                                                                        <iconpacks:PackIconMaterial Kind="Close" Width="9" Height="9" Foreground="#9c9fa6"/>
+                                                                    </Button>
+                                                                </Grid>
+                                                            </Border>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Border>
+
+                                        <!-- Row 2: 实际数据行 -->
+                                        <ScrollContentPresenter x:Name="scrollContentPresenter"
+                                                                Grid.Row="2"
+                                                                Grid.ColumnSpan="2"
+                                                                CanContentScroll="{TemplateBinding CanContentScroll}"/>
+                                    </Grid>
+                                </ControlTemplate>
+                            </ScrollViewer.Template>
+                            <ItemsPresenter/>
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 行首展开/折叠 '>' 箭头按钮样式（无子表数据时自动隐藏） -->
+    <Style x:Key="RowExpandToggleButtonStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Visibility" Value="Visible"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border x:Name="ToggleBg"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="4"
+                            Width="{TemplateBinding Width}"
+                            Height="{TemplateBinding Height}">
+                        <iconpacks:PackIconMaterial x:Name="ChevronIcon"
+                                                    Kind="ChevronRight"
+                                                    Width="12"
+                                                    Height="12"
+                                                    Foreground="#6c757d"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ToggleBg" Property="Background" Value="#f2edf3"/>
+                            <Setter TargetName="ChevronIcon" Property="Foreground" Value="#8e44ad"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="ChevronIcon" Property="Kind" Value="ChevronDown"/>
+                            <Setter TargetName="ChevronIcon" Property="Foreground" Value="#b66dff"/>
+                            <Setter TargetName="ToggleBg" Property="Background" Value="#f4ebff"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding HasDetails}" Value="False">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 可复用行首展开列模板（供静态 DataTable 与 DynamicTable 共用） -->
+    <DataTemplate x:Key="RowExpandColumnCellTemplate">
+        <ToggleButton Style="{StaticResource RowExpandToggleButtonStyle}"
+                      IsChecked="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                      ToolTip="展开 / 收起子表"/>
+    </DataTemplate>
+
+    <!-- 支持 IsExpanded 驱动子表展开的 DataGridRow 样式 -->
+    <Style x:Key="ExpandableDataGridRowStyle" TargetType="{x:Type DataGridRow}">
+        <Setter Property="Validation.ErrorTemplate" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DataGridRow}">
+                    <Border x:Name="tableBorder"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Background="{TemplateBinding Background}">
+                        <SelectiveScrollingGrid>
+                            <SelectiveScrollingGrid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </SelectiveScrollingGrid.ColumnDefinitions>
+                            <SelectiveScrollingGrid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </SelectiveScrollingGrid.RowDefinitions>
+                            <DataGridCellsPresenter Grid.Column="1"
+                                                    ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                            <DataGridDetailsPresenter x:Name="PART_DetailsPresenter"
+                                                      Grid.Row="1"
+                                                      Grid.Column="1"
+                                                      SelectiveScrollingGrid.SelectiveScrollingOrientation="{Binding AreRowDetailsFrozen,
+                                                                                                                     ConverterParameter={x:Static SelectiveScrollingOrientation.Vertical},
+                                                                                                                     Converter={x:Static DataGrid.RowDetailsScrollingConverter},
+                                                                                                                     RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                                      Visibility="Collapsed"/>
+                        </SelectiveScrollingGrid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                            <Setter TargetName="PART_DetailsPresenter" Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 紧凑型子表 DataGrid 样式（无嵌套 ScrollViewer，确保 '*' 列宽度 100% 自适应且不劫持滚轮） -->
+    <Style x:Key="table-detail" TargetType="{x:Type DataGrid}">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="RowDetailsVisibilityMode" Value="Collapsed"/>
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="#e6e9ed"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="HeadersVisibility" Value="Column"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DataGrid}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <DataGridColumnHeadersPresenter x:Name="PART_ColumnHeadersPresenter" Grid.Row="0"/>
+                            <ItemsPresenter Grid.Row="1"/>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ColumnHeaderStyle">
+            <Setter.Value>
+                <Style TargetType="{x:Type DataGridColumnHeader}">
+                    <Setter Property="Height" Value="32"/>
+                    <Setter Property="FontSize" Value="12"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="Foreground" Value="#5a4b6b"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type DataGridColumnHeader}">
+                                <Border Background="#f5effb" BorderThickness="0 0 0 1" BorderBrush="#e2d8ec" Padding="8 0">
+                                    <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="CellStyle">
+            <Setter.Value>
+                <Style TargetType="{x:Type DataGridCell}">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type DataGridCell}">
+                                <Grid Height="34">
+                                    <Border BorderThickness="0 0 0 1" BorderBrush="#f0ebf5" Padding="8 0" Background="Transparent">
+                                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left" TextBlock.FontSize="12" TextBlock.Foreground="#343a40"/>
+                                    </Border>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
             </Setter.Value>
         </Setter>
     </Style>

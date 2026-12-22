@@ -1,0 +1,85 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Components.PaginationBarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:iconpacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:cal="http://www.caliburnproject.org"
+             mc:Ignorable="d"
+             d:DesignHeight="48" d:DesignWidth="760">
+    <Grid Margin="0 10 0 0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧统计信息 -->
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Grid.Column="0">
+            <TextBlock Text="Showing " Foreground="#6c757d" FontSize="13"/>
+            <TextBlock Text="{Binding StartEntry}" FontWeight="SemiBold" Foreground="#343a40" FontSize="13"/>
+            <TextBlock Text=" to " Foreground="#6c757d" FontSize="13"/>
+            <TextBlock Text="{Binding EndEntry}" FontWeight="SemiBold" Foreground="#343a40" FontSize="13"/>
+            <TextBlock Text=" of " Foreground="#6c757d" FontSize="13"/>
+            <TextBlock Text="{Binding TotalCount}" FontWeight="SemiBold" Foreground="#343a40" FontSize="13"/>
+            <TextBlock Text=" entries" Foreground="#6c757d" FontSize="13"/>
+        </StackPanel>
+
+        <!-- 右侧翻页按钮 -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Grid.Column="1">
+            <Button Width="32" Height="32" Margin="2"
+                    IsEnabled="{Binding CanPreviousPage}"
+                    Cursor="Hand"
+                    Background="#f2edf3" BorderBrush="#e6e9ed" BorderThickness="1"
+                    cal:Message.Attach="[Event Click] = [Action PreviousPage()]">
+                <iconpacks:PackIconMaterial Kind="ChevronLeft" Width="12" Height="12" Foreground="#343a40"/>
+            </Button>
+
+            <ItemsControl ItemsSource="{Binding PageNumbers}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button MinWidth="32" Height="32" Margin="2" Padding="8 0"
+                                Content="{Binding DisplayText}"
+                                Cursor="Hand"
+                                cal:Message.Attach="[Event Click] = [Action SelectPage($dataContext)]">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="White"/>
+                                    <Setter Property="Foreground" Value="#343a40"/>
+                                    <Setter Property="BorderBrush" Value="#e6e9ed"/>
+                                    <Setter Property="BorderThickness" Value="1"/>
+                                    <Setter Property="FontSize" Value="13"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                            <Setter Property="Background" Value="#b66dff"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                            <Setter Property="BorderBrush" Value="#b66dff"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsEllipsis}" Value="True">
+                                            <Setter Property="IsEnabled" Value="False"/>
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Button Width="32" Height="32" Margin="2"
+                    IsEnabled="{Binding CanNextPage}"
+                    Cursor="Hand"
+                    Background="#f2edf3" BorderBrush="#e6e9ed" BorderThickness="1"
+                    cal:Message.Attach="[Event Click] = [Action NextPage()]">
+                <iconpacks:PackIconMaterial Kind="ChevronRight" Width="12" Height="12" Foreground="#343a40"/>
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

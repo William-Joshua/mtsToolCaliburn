@@ -1,96 +1,167 @@
-﻿<UserControl x:Class="mtsToolCaliburn.Views.Pages.DataTablePageView"
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.DataTablePageView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
-             xmlns:iconpacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:cal="http://www.caliburnproject.org" 
-             xmlns:vm="clr-namespace:mtsToolCaliburn.ViewModels.Components"
-             xmlns:local="clr-namespace:mtsToolCaliburn.Views.Pages"
-             mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
-    <UserControl.Resources>
-    </UserControl.Resources>
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:cal="http://www.caliburnproject.org"
+             xmlns:dt="clr-namespace:mtsToolCaliburn.Commons.DataTable"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="900">
     <Grid>
-        <StackPanel Orientation="Vertical">
-            <Border Style="{StaticResource container}">
-                <StackPanel Margin="10">
-                    <Label Style="{StaticResource card-title}" Content="Data Table"></Label>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition></ColumnDefinition>
-                            <ColumnDefinition></ColumnDefinition>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal" Margin="10 5" Grid.Column="0">
-                            <Label Content="Show" Style="{StaticResource body-text}"  VerticalAlignment="Center" ></Label>
-                            <ComboBox Style="{StaticResource select-primary}" SelectedValue="{Binding PaginationLine}"  Width="52">
-                                <ComboBoxItem>5</ComboBoxItem>
-                                <ComboBoxItem IsSelected="True">10</ComboBoxItem>
-                                <ComboBoxItem>15</ComboBoxItem>
-                                <ComboBoxItem>all</ComboBoxItem>
-                            </ComboBox>
-                            <Label Content="entries" Style="{StaticResource body-text}" VerticalAlignment="Center" ></Label>
-                        </StackPanel>
+        <Border Style="{StaticResource container}">
+            <Grid Margin="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                        <Grid Margin="10 5" Grid.Column="1">
-                            <TextBox Style="{StaticResource textbox-primary}" Text="{Binding TableSearchValue,Mode=OneWayToSource}" cal:Message.Attach="[Event KeyDown] = [Action QuickQueryTableSearch()]" Width="180" HorizontalAlignment="Right" mah:TextBoxHelper.Watermark="Search"></TextBox>
-                        </Grid>
-                    </Grid>
-                    <DataGrid Style="{StaticResource table-primary}" ColumnHeaderStyle="{StaticResource table-arrow-hearder}"
-                              AutoGenerateColumns="False" ItemsSource="{Binding DataTableEntries}" GridLinesVisibility="None" >
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Order #"  IsReadOnly="True" Binding="{Binding Order}" Width="*"></DataGridTextColumn>
-                            <DataGridTextColumn Header="Purchased On" Binding="{Binding PurchasedOn}" Width="*"></DataGridTextColumn>
-                            <DataGridTextColumn Header="Customer" Binding="{Binding Customer}"  Width="*"></DataGridTextColumn>
-                            <DataGridTextColumn Header="Ship to" Binding="{Binding ShipTo}" Width="*"></DataGridTextColumn>
-                            <DataGridTextColumn Header="Base Price" Binding="{Binding BasePrice}" Width="*"></DataGridTextColumn>
-                            <DataGridTextColumn Header="Purchased Price" Binding="{Binding PurchasedPrice}" Width="*"></DataGridTextColumn>
-                            <DataGridTemplateColumn Header="Status" Width="*">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Button Style="{StaticResource btn-outline-primary}" Content="更新"></Button>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="Actions" Width="*" >
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Button Style="{StaticResource btn-outline-primary}" Content="view" Width="66" HorizontalAlignment="Center"></Button>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="4*"></ColumnDefinition>
-                            <ColumnDefinition Width="8*"></ColumnDefinition>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal" Grid.Column="0">
-                            <Label Content="Showing" Style="{StaticResource body-text}"></Label>
-                            <Label Content="{Binding TablePageStartNum}"  Style="{StaticResource body-text}"></Label>
-                            <Label Content=" to " Style="{StaticResource body-text}"></Label>
-                            <Label Content="{Binding TablePageEndNum}" Style="{StaticResource body-text}"></Label>
-                            <Label Content=" of  " Style="{StaticResource body-text}"></Label>
-                            <Label Content="{Binding TablePageSum}"  Style="{StaticResource body-text}"></Label>
-                            <Label Content=" entries " Style="{StaticResource body-text}"></Label>
-                        </StackPanel>
-                        <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Visible" VerticalScrollBarVisibility="Disabled" Height="48" >
-                            <DockPanel>
-                                <Grid Style="{StaticResource bg-secondary}" Margin="2" Width="32"  DockPanel.Dock="Right">
-                                    <iconpacks:PackIconMaterial Kind="ChevronRight" VerticalAlignment="Center"  HorizontalAlignment="Center" Width="8" Height="8"></iconpacks:PackIconMaterial>
+                <!-- 卡片标题 -->
+                <DockPanel Grid.Row="0" Margin="0 0 0 6">
+                    <Label Style="{StaticResource card-title}" Content="Data Table" DockPanel.Dock="Left" Padding="0"/>
+                    <TextBlock Text="{Binding ActionFeedback}"
+                               Foreground="#6c757d"
+                               FontSize="12"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+
+                <!-- 独立过滤栏组件（每页条数 + 全局搜索） -->
+                <ContentControl Grid.Row="1" cal:View.Model="{Binding Table.FilterBar}"/>
+
+                <!-- 原生 DataGrid + 独立首行条件过滤行 + 自定义表头子表（RowDetails） -->
+                <DataGrid Grid.Row="2"
+                          Margin="0 6"
+                          Style="{StaticResource table-autofilter}"
+                          RowStyle="{StaticResource ExpandableDataGridRowStyle}"
+                          RowDetailsVisibilityMode="Collapsed"
+                          dt:AutoFilterBehavior.Controller="{Binding Table}"
+                          ItemsSource="{Binding Table.Items}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True"
+                          GridLinesVisibility="None">
+                    <DataGrid.Columns>
+                        <!-- 行首展开 '>' 箭头列（无子表数据时自动隐藏） -->
+                        <DataGridTemplateColumn Header="" Width="36"
+                                                CanUserResize="False"
+                                                CanUserSort="False"
+                                                dt:AutoFilterBehavior.IsFilterable="False"
+                                                CellTemplate="{StaticResource RowExpandColumnCellTemplate}"/>
+                        <DataGridTextColumn Header="Order #" Binding="{Binding Order}" Width="100"
+                                            dt:AutoFilterBehavior.DefaultOperator="Equals"/>
+                        <DataGridTextColumn Header="Purchased On" Binding="{Binding PurchasedOn}" Width="*"/>
+                        <DataGridTextColumn Header="Customer" Binding="{Binding Customer}" Width="*"/>
+                        <DataGridTextColumn Header="Ship to" Binding="{Binding ShipTo}" Width="*"/>
+                        <DataGridTextColumn Header="Base Price" Binding="{Binding BasePrice}" Width="*"
+                                            dt:AutoFilterBehavior.DefaultOperator="GreaterOrEqual"/>
+                        <DataGridTextColumn Header="Purchased Price" Binding="{Binding PurchasedPrice}" Width="*"
+                                            dt:AutoFilterBehavior.DefaultOperator="GreaterOrEqual"/>
+                        <DataGridTemplateColumn Header="Status" Width="120"
+                                                dt:AutoFilterBehavior.FieldName="Status"
+                                                dt:AutoFilterBehavior.DefaultOperator="Equals">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding Status}"
+                                            Cursor="Hand"
+                                            Width="84"
+                                            HorizontalAlignment="Left"
+                                            ToolTip="点击切换状态"
+                                            cal:Message.Attach="[Event Click] = [Action CycleStatus($dataContext)]">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource btn-outline-primary}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Closed">
+                                                        <Setter Property="Foreground" Value="#1bcfb4"/>
+                                                        <Setter Property="BorderBrush" Value="#1bcfb4"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="OnHold">
+                                                        <Setter Property="Foreground" Value="#fed713"/>
+                                                        <Setter Property="BorderBrush" Value="#fed713"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Pending">
+                                                        <Setter Property="Foreground" Value="#fe7c96"/>
+                                                        <Setter Property="BorderBrush" Value="#fe7c96"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Actions" Width="148"
+                                                dt:AutoFilterBehavior.IsFilterable="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Button Style="{StaticResource btn-outline-primary}"
+                                                Content="View"
+                                                Width="58"
+                                                Margin="0 0 6 0"
+                                                Cursor="Hand"
+                                                ToolTip="弹出 MahApps 消息弹窗"
+                                                cal:Message.Attach="[Event Click] = [Action ViewEntry($dataContext)]"/>
+                                        <Button Style="{StaticResource btn-outline-info}"
+                                                Content="Edit"
+                                                Width="58"
+                                                Cursor="Hand"
+                                                ToolTip="打开自定义 Dialog 弹窗"
+                                                cal:Message.Attach="[Event Click] = [Action OpenCustomDialog($dataContext)]"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+
+                    <!-- 自定义子表模板：用户按业务需要自行定义子表表头与列绑定 -->
+                    <DataGrid.RowDetailsTemplate>
+                        <DataTemplate>
+                            <Border Margin="36 4 12 10"
+                                    Padding="12 10"
+                                    HorizontalAlignment="Stretch"
+                                    Background="#faf7fc"
+                                    BorderBrush="#b66dff"
+                                    BorderThickness="3 1 1 1"
+                                    CornerRadius="0 4 4 0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0"
+                                               Text="订单商品明细（自定义子表表头）"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="#6f42c1"
+                                               Margin="0 0 0 6"/>
+                                    <DataGrid Grid.Row="1"
+                                              Style="{StaticResource table-detail}"
+                                              ItemsSource="{Binding Details}"
+                                              AutoGenerateColumns="False"
+                                              CanUserAddRows="False"
+                                              IsReadOnly="True"
+                                              GridLinesVisibility="None">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="SKU 编码" Binding="{Binding Sku}" Width="130"/>
+                                            <DataGridTextColumn Header="商品名称" Binding="{Binding ProductName}" Width="*"/>
+                                            <DataGridTextColumn Header="数量" Binding="{Binding Quantity}" Width="80"/>
+                                            <DataGridTextColumn Header="单价" Binding="{Binding UnitPrice}" Width="100"/>
+                                            <DataGridTextColumn Header="小计" Binding="{Binding Subtotal}" Width="100"/>
+                                            <DataGridTextColumn Header="备注" Binding="{Binding Remark}" Width="*"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
                                 </Grid>
-                                <ItemsControl DockPanel.Dock="Right"></ItemsControl>
-                                <Grid Style="{StaticResource bg-secondary}" Margin="2" Width="32" DockPanel.Dock="Right">
-                                    <iconpacks:PackIconMaterial Kind="ChevronLeft" VerticalAlignment="Center"  HorizontalAlignment="Center" Width="8" Height="8"></iconpacks:PackIconMaterial>
-                                </Grid>
-                                <Grid></Grid>
-                            </DockPanel>
-                        </ScrollViewer>
-                    </Grid>
-                </StackPanel>
-            </Border>
-        </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </DataGrid.RowDetailsTemplate>
+                </DataGrid>
+
+                <!-- 独立分页栏组件 -->
+                <ContentControl Grid.Row="3" cal:View.Model="{Binding Table.PaginationBar}"/>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>

@@ -1,112 +1,140 @@
-﻿using Caliburn.Micro;
+using Caliburn.Micro;
+using mtsToolCaliburn.Commons;
+using mtsToolCaliburn.Commons.DataTable;
 using mtsToolCaliburn.Models;
+using mtsToolCaliburn.Repositories.Abstractions;
+using mtsToolCaliburn.ViewModels.Dialogs;
 using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Reflection;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Input;
 
 namespace mtsToolCaliburn.ViewModels.Pages
 {
     public class DataTablePageViewModel : Screen
     {
-        /// <summary>
-        /// 表单默认分页行数
-        /// </summary>
-        private static string _defaulePagination = "10";
-        /// <summary>
-        /// 分页数目
-        /// </summary>
-        private string _paginationLine = _defaulePagination;
-        public string PaginationLine
+        private readonly InMemoryDataTableProvider<DataTableEntry> _provider;
+        private readonly IDialogService _dialogService;
+        private readonly IScreenFactory _screenFactory;
+
+        public DataTableController<DataTableEntry> Table { get; }
+
+        private string _actionFeedback = "提示：首行独立过滤行支持选择运算符（包含/等于/大于/小于等）并自动与底部分页联动。";
+        public string ActionFeedback
         {
-            get
-            {
-                return _paginationLine;
-            }
+            get { return _actionFeedback; }
             set
             {
-                _paginationLine = value;
-                NotifyOfPropertyChange(() => PaginationLine);
+                _actionFeedback = value;
+                NotifyOfPropertyChange(() => ActionFeedback);
             }
         }
-        
-        /// <summary>
-        /// 快速查询框
-        /// </summary>
-        private string _tableSearchValue = string.Empty;
-        public string TableSearchValue
+
+        public DataTablePageViewModel(
+            IDataTableRepository dataTableRepository,
+            IDialogService dialogService,
+            IScreenFactory screenFactory)
         {
-            get
+            if (dataTableRepository == null)
             {
-                return _tableSearchValue;
+                throw new ArgumentNullException(nameof(dataTableRepository));
             }
-            set
+            _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
+            _screenFactory = screenFactory ?? throw new ArgumentNullException(nameof(screenFactory));
+
+            _provider = new InMemoryDataTableProvider<DataTableEntry>(ct => dataTableRepository.GetAllAsync(ct));
+            Table = new DataTableController<DataTableEntry>(_provider);
+        }
+
+        protected override async Task OnActivatedAsync(CancellationToken cancellationToken)
+        {
+            await base.OnActivatedAsync(cancellationToken);
+            await Table.RefreshAsync(cancellationToken);
+        }
+
+        public async Task ViewEntry(DataTableEntry entry)
+        {
+            if (entry == null)
             {
-                _tableSearchValue = value;
-                NotifyOfPropertyChange(() => TableSearchValue);
+                return;
             }
-        }
 
-        /// <summary>
-        /// 表单快速查询
-        /// </summary>
-        public void QuickQueryTableSearch()
-        {
-            Expression<Func< DataTableEntry,bool>> allTableContains = DataTabeAllTableContainsExpression<DataTableEntry>(_tableSearchValue);
-            throw new NotImplementedException();
-        }
+            ActionFeedback = string.Format(
+                "已选中订单 #{0} | 客户：{1} | 目的地：{2} | 价格：{3} -> {4} | 状态：{5}",
+                entry.Order, entry.Customer, entry.ShipTo, entry.BasePrice, entry.PurchasedPrice, entry.Status);
 
-        private Expression<Func<T, bool>> DataTabeAllTableContainsExpression<T>(string tableSearchValue)
-        {
-            ParameterExpression parameterExpression = Expression.Parameter(typeof(T), "x");
-            Expression proerty = Expression.Property(parameterExpression, typeof(T).GetProperty("Customer"));
-            ConstantExpression constantExpression = Expression.Constant(tableSearchValue, typeof(string));
+            StringBuilder detailText = new StringBuilder();
+            detailText.AppendLine(string.Format("订单编号：#{0}", entry.Order));
+            detailText.AppendLine(string.Format("下单日期：{0}", entry.PurchasedOn));
+            detailText.AppendLine(string.Format("客户名称：{0}", entry.Customer));
+            detailText.AppendLine(string.Format("收货地址：{0}", entry.ShipTo));
+            detailText.AppendLine(string.Format("基准价格：{0}    成交价格：{1}", entry.BasePrice, entry.PurchasedPrice));
+            detailText.AppendLine(string.Format("当前状态：{0}", entry.Status));
+            detailText.AppendLine(string.Format("子表明细：{0} 条", entry.Details != null ? entry.Details.Count : 0));
 
-            MethodCallExpression allTableContains = Expression.Call(
-            proerty,
-            typeof(T).GetMethod("Contains"),
-             new Expression[] { constantExpression });
-            return Expression.Lambda<Func<T, bool>>(allTableContains, new ParameterExpression[]{
-                    parameterExpression});
-        }
-
-        /// <summary>
-        /// 表单数据源
-        /// </summary>
-        private ObservableCollection<DataTableEntry> _dataTableEntries;
-        public ObservableCollection<DataTableEntry> DataTableEntries
-        {
-            get
+            if (entry.HasDetails)
             {
-                return _dataTableEntries;
+                detailText.AppendLine();
+                detailText.AppendLine("明细列表：");
+                foreach (DataTableDetailItem item in entry.Details)
+                {
+                    detailText.AppendLine(string.Format("  • [{0}] {1} x {2} = {3}",
+                        item.Sku, item.ProductName, item.Quantity, item.Subtotal));
+                }
             }
-            set
+
+            await _dialogService.ShowMessageAsync(
+                string.Format("订单详情 - #{0}", entry.Order),
+                detailText.ToString().TrimEnd(),
+                "关闭");
+        }
+
+        public async Task OpenCustomDialog(DataTableEntry entry)
+        {
+            if (entry == null)
             {
-                _dataTableEntries = value;
-                NotifyOfPropertyChange(() => DataTableEntries);
+                return;
+            }
+
+            OrderDetailDialogViewModel dialogVm = _screenFactory.Create<OrderDetailDialogViewModel>()
+                ?? new OrderDetailDialogViewModel();
+            dialogVm.LoadFrom(entry);
+
+            bool saved = await _dialogService.ShowCustomDialogAsync(dialogVm);
+            if (saved)
+            {
+                dialogVm.ApplyTo(entry);
+                ActionFeedback = string.Format("已通过自定义弹窗保存订单 #{0} 的修改。", entry.Order);
+                await Table.RefreshAsync();
+            }
+            else
+            {
+                ActionFeedback = string.Format("已取消编辑订单 #{0}。", entry.Order);
             }
         }
 
-        private List<DataTableEntry> _dataTableEntriesSource;
-        
-        public DataTablePageViewModel()
+        public async Task CycleStatus(DataTableEntry entry)
         {
-               DataTableEntries = new ObservableCollection<DataTableEntry>();
-            DataTableEntries.Add(new DataTableEntry(1, "2012/08/03", "Edinburgh", "New York", "$1500", "$3200",DataTableStatus.OnHold));
-            DataTableEntries.Add(new DataTableEntry(2, "2015/04/01", "Doe", "Brazil", "$4500", "$7500", DataTableStatus.Pending));
-            DataTableEntries.Add(new DataTableEntry(3, "2010/11/21", "Sam", "Tokyo", "$2100", "$6300", DataTableStatus.Closed));
-            DataTableEntries.Add(new DataTableEntry(4, "2016/01/12", "Sam", "Tokyo", "$2100", "$6300", DataTableStatus.Closed));
-            DataTableEntries.Add(new DataTableEntry(5, "2017/12/28", "Sam", "Tokyo", "$2100", "$6300", DataTableStatus.Closed));
-            DataTableEntries.Add(new DataTableEntry(6, "2000/10/30", "Sam", "Tokyo", "$2100", "$6300", DataTableStatus.OnHold));
-            DataTableEntries.Add(new DataTableEntry(7, "2011/03/11", "Cris", "Tokyo", "$2100", "$6300", DataTableStatus.Closed));
-            DataTableEntries.Add(new DataTableEntry(8, "2015/06/25", "Cris", "Italy", "$6300", "$2100	", DataTableStatus.OnHold));
-            DataTableEntries.Add(new DataTableEntry(9, "2016/11/12", "Cris", "Tokyo", "$2100", "$6300", DataTableStatus.Closed));
-            DataTableEntries.Add(new DataTableEntry(10, "2003/12/26", "Tom", "Germany", "$1100", "$2300", DataTableStatus.Pending));
+            if (entry == null)
+            {
+                return;
+            }
+
+            switch (entry.Status)
+            {
+                case DataTableStatus.Pending:
+                    entry.Status = DataTableStatus.OnHold;
+                    break;
+                case DataTableStatus.OnHold:
+                    entry.Status = DataTableStatus.Closed;
+                    break;
+                default:
+                    entry.Status = DataTableStatus.Pending;
+                    break;
+            }
+
+            ActionFeedback = string.Format("订单 #{0} 状态已更新为：{1}", entry.Order, entry.Status);
+            await Table.RefreshAsync();
         }
     }
 }
