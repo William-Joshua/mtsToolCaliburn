@@ -1,0 +1,126 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.BorderBoxPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:cal="http://www.caliburnproject.org"
+             xmlns:ctrl="clr-namespace:mtsToolCaliburn.Commons.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="760" d:DesignWidth="1060">
+    <Border CornerRadius="6" Padding="22">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="210"/>
+                <RowDefinition Height="210"/>
+                <RowDefinition Height="210"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 顶部配色切换栏 -->
+            <DockPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0 0 0 18">
+                <StackPanel DockPanel.Dock="Left">
+                    <TextBlock Text="DataV BorderBox · 科技感特效边框库"
+                               FontSize="18" FontWeight="Bold" Foreground="#e6edf3"/>
+                    <TextBlock Text="{Binding ActiveThemeName, StringFormat=当前配色：{0} · 可直接包裹任意 XAML 模块复用}"
+                               FontSize="12" Foreground="#7c93a8" Margin="0 2 0 0"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="赛博青" Height="28" Padding="12 0" Margin="0 0 6 0" Cursor="Hand"
+                            Background="#102536" Foreground="#00e5ff" BorderBrush="#00e5ff" BorderThickness="1"
+                            cal:Message.Attach="[Event Click] = [Action ApplyCyanTheme()]"/>
+                    <Button Content="紫罗兰" Height="28" Padding="12 0" Margin="0 0 6 0" Cursor="Hand"
+                            Background="#1e1530" Foreground="#b66dff" BorderBrush="#b66dff" BorderThickness="1"
+                            cal:Message.Attach="[Event Click] = [Action ApplyPurpleTheme()]"/>
+                    <Button Content="警示橙" Height="28" Padding="12 0" Margin="0 0 6 0" Cursor="Hand"
+                            Background="#2b1e10" Foreground="#ffb300" BorderBrush="#ffb300" BorderThickness="1"
+                            cal:Message.Attach="[Event Click] = [Action ApplyAmberTheme()]"/>
+                    <Button Content="荧光绿" Height="28" Padding="12 0" Cursor="Hand"
+                            Background="#0e2620" Foreground="#1bcfb4" BorderBrush="#1bcfb4" BorderThickness="1"
+                            cal:Message.Attach="[Event Click] = [Action ApplyEmeraldTheme()]"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- 1. CornerGlow -->
+            <ctrl:DataVBorderBox Grid.Row="1" Grid.Column="0" Margin="0 0 0 16"
+                                 Variant="CornerGlow"
+                                 PrimaryColor="{Binding PrimaryColor}"
+                                 SecondaryColor="{Binding SecondaryColor}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="CornerGlow" FontSize="18" FontWeight="Bold" Foreground="#e6edf3" HorizontalAlignment="Center"/>
+                    <TextBlock Text="四角发光 L 型折角框（对标 DataV BorderBox7）" FontSize="12" Foreground="#8fa6bc" Margin="0 6 0 10" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Variant=&quot;CornerGlow&quot;" FontFamily="Consolas" FontSize="12" Foreground="#00e5ff" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </ctrl:DataVBorderBox>
+
+            <!-- 2. Chamfered -->
+            <ctrl:DataVBorderBox Grid.Row="1" Grid.Column="2" Margin="0 0 0 16"
+                                 Variant="Chamfered"
+                                 PrimaryColor="{Binding PrimaryColor}"
+                                 SecondaryColor="{Binding SecondaryColor}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="Chamfered" FontSize="18" FontWeight="Bold" Foreground="#e6edf3" HorizontalAlignment="Center"/>
+                    <TextBlock Text="切角多边形机甲框（对标 DataV BorderBox12）" FontSize="12" Foreground="#8fa6bc" Margin="0 6 0 10" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Variant=&quot;Chamfered&quot;" FontFamily="Consolas" FontSize="12" Foreground="#00e5ff" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </ctrl:DataVBorderBox>
+
+            <!-- 3. TitleFrame -->
+            <ctrl:DataVBorderBox Grid.Row="2" Grid.Column="0" Margin="0 0 0 16"
+                                 Variant="TitleFrame"
+                                 Title="电子档案数据中心"
+                                 PrimaryColor="{Binding PrimaryColor}"
+                                 SecondaryColor="{Binding SecondaryColor}"
+                                 Padding="20 34 20 16">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="TitleFrame" FontSize="18" FontWeight="Bold" Foreground="#e6edf3" HorizontalAlignment="Center"/>
+                    <TextBlock Text="顶部梯形标题栏科技框（对标 DataV BorderBox11）" FontSize="12" Foreground="#8fa6bc" Margin="0 6 0 10" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Variant=&quot;TitleFrame&quot; Title=&quot;...&quot;" FontFamily="Consolas" FontSize="12" Foreground="#00e5ff" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </ctrl:DataVBorderBox>
+
+            <!-- 4. SweepLight (动态流光扫描动画) -->
+            <ctrl:DataVBorderBox Grid.Row="2" Grid.Column="2" Margin="0 0 0 16"
+                                 Variant="SweepLight"
+                                 PrimaryColor="{Binding PrimaryColor}"
+                                 SecondaryColor="{Binding SecondaryColor}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="SweepLight · 动态流光" FontSize="18" FontWeight="Bold" Foreground="#e6edf3" HorizontalAlignment="Center"/>
+                    <TextBlock Text="边缘流光循环扫描动画（对标 DataV BorderBox8）" FontSize="12" Foreground="#8fa6bc" Margin="0 6 0 10" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Variant=&quot;SweepLight&quot;" FontFamily="Consolas" FontSize="12" Foreground="#1bcfb4" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </ctrl:DataVBorderBox>
+
+            <!-- 5. BracketPulse (对称双括号 + 呼吸脉冲点) -->
+            <ctrl:DataVBorderBox Grid.Row="3" Grid.Column="0"
+                                 Variant="BracketPulse"
+                                 PrimaryColor="{Binding PrimaryColor}"
+                                 SecondaryColor="{Binding SecondaryColor}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="BracketPulse · 脉冲呼吸" FontSize="18" FontWeight="Bold" Foreground="#e6edf3" HorizontalAlignment="Center"/>
+                    <TextBlock Text="双侧括号与四角呼吸光点（对标 DataV BorderBox1/13）" FontSize="12" Foreground="#8fa6bc" Margin="0 6 0 10" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Variant=&quot;BracketPulse&quot;" FontFamily="Consolas" FontSize="12" Foreground="#00e5ff" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </ctrl:DataVBorderBox>
+
+            <!-- 6. CircuitHeader -->
+            <ctrl:DataVBorderBox Grid.Row="3" Grid.Column="2"
+                                 Variant="CircuitHeader"
+                                 Title="实时档案吞吐"
+                                 PrimaryColor="{Binding PrimaryColor}"
+                                 SecondaryColor="{Binding SecondaryColor}"
+                                 Padding="20 34 20 16">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="CircuitHeader" FontSize="18" FontWeight="Bold" Foreground="#e6edf3" HorizontalAlignment="Center"/>
+                    <TextBlock Text="顶部渐变翼线 + 左对齐标题槽（电子档案主模块风格）" FontSize="12" Foreground="#8fa6bc" Margin="0 6 0 10" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Variant=&quot;CircuitHeader&quot; Title=&quot;...&quot;" FontFamily="Consolas" FontSize="12" Foreground="#00e5ff" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </ctrl:DataVBorderBox>
+        </Grid>
+    </Border>
+</UserControl>
