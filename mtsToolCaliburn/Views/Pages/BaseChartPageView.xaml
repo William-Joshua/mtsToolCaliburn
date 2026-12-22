@@ -4,19 +4,22 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:charts="clr-namespace:mtsToolCaliburn.Commons.Charts"
              mc:Ignorable="d"
-             d:DesignHeight="700" d:DesignWidth="1000">
+             d:DesignHeight="1420" d:DesignWidth="1040">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="340"/>
             <RowDefinition Height="340"/>
+            <RowDefinition Height="340"/>
+            <RowDefinition Height="380"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Line Chart -->
+        <!-- Row 0 Left: Line Chart -->
         <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource container}" Margin="0 0 12 12">
             <Grid Margin="16">
                 <Grid.RowDefinitions>
@@ -31,7 +34,7 @@
             </Grid>
         </Border>
 
-        <!-- Column Chart -->
+        <!-- Row 0 Right: Column Chart -->
         <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource container}" Margin="12 0 0 12">
             <Grid Margin="16">
                 <Grid.RowDefinitions>
@@ -46,8 +49,8 @@
             </Grid>
         </Border>
 
-        <!-- Pie Chart -->
-        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource container}" Margin="0 12 12 0">
+        <!-- Row 1 Left: Pie Chart -->
+        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource container}" Margin="0 12 12 12">
             <Grid Margin="16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -60,8 +63,8 @@
             </Grid>
         </Border>
 
-        <!-- Doughnut Chart -->
-        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource container}" Margin="12 12 0 0">
+        <!-- Row 1 Right: Doughnut Chart -->
+        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource container}" Margin="12 12 0 12">
             <Grid Margin="16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -71,6 +74,76 @@
                 <lvc:PieChart Grid.Row="1"
                               Series="{Binding DoughnutSeries}"
                               LegendPosition="Right"/>
+            </Grid>
+        </Border>
+
+        <!-- Row 2 Left: Bar 条形图 -->
+        <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource container}" Margin="0 12 12 12">
+            <Grid Margin="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Label Style="{StaticResource card-title}" Content="Bar 条形图" Padding="0 0 0 8"/>
+                <lvc:CartesianChart Grid.Row="1"
+                                    Series="{Binding BarSeries}"
+                                    YAxes="{Binding BarYAxes}"
+                                    LegendPosition="Top"/>
+            </Grid>
+        </Border>
+
+        <!-- Row 2 Right: Area 面积图 + Gauge 仪表盘 -->
+        <Grid Grid.Row="2" Grid.Column="1" Margin="12 12 0 12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="6*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="4*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource container}">
+                <Grid Margin="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Label Style="{StaticResource card-title}" Content="Area 面积图" Padding="0 0 0 8"/>
+                    <lvc:CartesianChart Grid.Row="1"
+                                        Series="{Binding AreaSeries}"
+                                        XAxes="{Binding AreaXAxes}"
+                                        LegendPosition="Top"/>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource container}">
+                <Grid Margin="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Label Style="{StaticResource card-title}" Content="Gauge 仪表盘" Padding="0 0 0 8"/>
+                    <lvc:PieChart Grid.Row="1"
+                                  Series="{Binding GaugeSeries}"
+                                  InitialRotation="-90"
+                                  MaxValue="100"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Row 3 Full Width: Fishbone Diagram Chart -->
+        <Border Grid.Row="3" Grid.ColumnSpan="2" Style="{StaticResource container}" Margin="0 12 0 0">
+            <Grid Margin="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <DockPanel Grid.Row="0" Margin="0 0 0 8">
+                    <Label Style="{StaticResource card-title}" Content="Fishbone Chart (石川鱼骨图)" Padding="0" DockPanel.Dock="Left"/>
+                    <TextBlock Text="直接绑定 EffectTitle 与 Categories，自适应窗口尺寸"
+                               Foreground="#6c757d" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                </DockPanel>
+                <charts:FishboneDiagramControl Grid.Row="1"
+                                               EffectTitle="{Binding FishboneEffectTitle}"
+                                               Categories="{Binding FishboneCategories}"/>
             </Grid>
         </Border>
     </Grid>
