@@ -1,0 +1,326 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.MonitorScreenPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:cal="http://www.caliburnproject.org"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:charts="clr-namespace:mtsToolCaliburn.Commons.Charts"
+             xmlns:ctrl="clr-namespace:mtsToolCaliburn.Commons.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="780" d:DesignWidth="1220">
+    <!-- 复刻 DataV 电子档案大屏 (electronic-file) 深海蓝科技布局（支持 F10 进入/退出全屏） -->
+    <Grid Background="#030d1e">
+        <Grid Margin="14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="68"/>
+                <RowDefinition Height="96"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- 1. 顶部对称科技标题栏（仿 DataV top-header） -->
+            <Grid Grid.Row="0" Margin="0 0 0 10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="400"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左翼装饰线 -->
+                <Grid Grid.Column="0" VerticalAlignment="Center" Margin="0 0 12 0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0 0 0 14">
+                        <TextBlock Text="{Binding CurrentTimeText}" FontFamily="Consolas" FontSize="12.5" Foreground="#00e5ff"/>
+                        <TextBlock Text=" · ONLINE" FontSize="11" FontWeight="SemiBold" Foreground="#1bcfb4" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Rectangle Height="2" VerticalAlignment="Bottom" Margin="0 0 0 4">
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#0000e5ff" Offset="0"/>
+                                <GradientStop Color="#FF00e5ff" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <Rectangle Height="1" Width="110" HorizontalAlignment="Right" VerticalAlignment="Bottom" Fill="#1bcfb4"/>
+                </Grid>
+
+                <!-- 中央标题 -->
+                <ctrl:DataVBorderBox Grid.Column="1"
+                                     Variant="BracketPulse"
+                                     PrimaryColor="#00e5ff"
+                                     SecondaryColor="#1bcfb4"
+                                     Padding="16 8">
+                    <TextBlock Text="电子档案综合监控大屏"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Foreground="#e6f7ff"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                </ctrl:DataVBorderBox>
+
+                <!-- 右翼装饰线 + 全屏/返回按钮 -->
+                <Grid Grid.Column="2" VerticalAlignment="Center" Margin="12 0 0 0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0 0 0 12">
+                        <Button Content="{Binding FullScreenButtonText}"
+                                Height="28" Padding="10 0" Margin="0 0 8 0"
+                                Cursor="Hand"
+                                Background="#0e2c4a"
+                                Foreground="#1bcfb4"
+                                BorderBrush="#1bcfb4"
+                                BorderThickness="1"
+                                ToolTip="按 F10 进入或退出全屏"
+                                cal:Message.Attach="[Event Click] = [Action ToggleFullScreen()]"/>
+                        <Button Content="返回首页"
+                                Height="28" Padding="12 0"
+                                Cursor="Hand"
+                                Background="#0c243d"
+                                Foreground="#00e5ff"
+                                BorderBrush="#00e5ff"
+                                BorderThickness="1"
+                                cal:Message.Attach="[Event Click] = [Action BackToHome()]"/>
+                    </StackPanel>
+                    <Rectangle Height="2" VerticalAlignment="Bottom" Margin="0 0 0 4">
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#FF00e5ff" Offset="0"/>
+                                <GradientStop Color="#0000e5ff" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <Rectangle Height="1" Width="110" HorizontalAlignment="Left" VerticalAlignment="Bottom" Fill="#1bcfb4"/>
+                </Grid>
+            </Grid>
+
+            <!-- 2. 顶部数字翻牌器栏（Digital Flop） -->
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding DigitalFlops}" Margin="0 0 0 12">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ctrl:DataVBorderBox Variant="CornerGlow"
+                                             PrimaryColor="{Binding AccentHex}"
+                                             Padding="10 10"
+                                             Margin="4 0">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding Title}" FontSize="11.5" Foreground="#8fa6bc" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0 4 0 0">
+                                    <TextBlock Text="{Binding ValueText}" FontSize="22" FontWeight="Bold" FontFamily="Consolas" Foreground="{Binding AccentHex}"/>
+                                    <TextBlock Text="{Binding Unit}" FontSize="11.5" Foreground="#9fb0bf" VerticalAlignment="Bottom" Margin="3 0 0 2"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </ctrl:DataVBorderBox>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- 3. 主体三栏布局 -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="260"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="1.25*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左侧：区域档案排名轮播榜（RankingBoard） -->
+                <ctrl:DataVBorderBox Grid.Column="0"
+                                     Variant="CircuitHeader"
+                                     Title="区域档案排名"
+                                     PrimaryColor="#00e5ff"
+                                     SecondaryColor="#1bcfb4"
+                                     Padding="16 42 16 16">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding RankingItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0 0 0 11">
+                                        <DockPanel Margin="0 0 0 4">
+                                            <Border Background="#0e2c4a" CornerRadius="3" Padding="5 1" Margin="0 0 6 0" DockPanel.Dock="Left">
+                                                <TextBlock Text="{Binding Rank, StringFormat=No.{0}}" FontSize="10.5" FontWeight="Bold" Foreground="#00e5ff"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding ValueText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#1bcfb4" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="6 0 0 0"/>
+                                            <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="#e6edf3" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        </DockPanel>
+                                        <ProgressBar Height="6" Minimum="0" Maximum="100"
+                                                     Value="{Binding Percent, Mode=OneWay}"
+                                                     Foreground="#00e5ff" Background="#10253a" BorderThickness="0"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </ctrl:DataVBorderBox>
+
+                <!-- 中部：上（分类占比 + 水位图） 下（实时归档动态滚动表） -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="260"/>
+                        <RowDefinition Height="12"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.25*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="0.75*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <ctrl:DataVBorderBox Grid.Column="0"
+                                             Variant="Chamfered"
+                                             PrimaryColor="#00e5ff"
+                                             SecondaryColor="#b66dff"
+                                             Padding="18 16 18 20">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="档案分类占比" FontSize="13.5" FontWeight="SemiBold" Foreground="#e6f7ff" Margin="0 0 0 6"/>
+                                <lvc:PieChart Grid.Row="1"
+                                              Margin="0 0 0 4"
+                                              Series="{Binding RosePieSeries}"
+                                              LegendPosition="Right"
+                                              LegendTextPaint="{Binding DarkLegendTextPaint}"/>
+                            </Grid>
+                        </ctrl:DataVBorderBox>
+
+                        <ctrl:DataVBorderBox Grid.Column="2"
+                                             Variant="SweepLight"
+                                             PrimaryColor="#00e5ff"
+                                             SecondaryColor="#1bcfb4"
+                                             Padding="12">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="计划完成率" FontSize="13.5" FontWeight="SemiBold" Foreground="#e6f7ff" HorizontalAlignment="Center"/>
+                                <charts:LiquidFillChartControl Grid.Row="1"
+                                                               Value="{Binding CompletionRate}"
+                                                               Label="已完成"
+                                                               WaveColor="#00e5ff"
+                                                               Margin="6"/>
+                            </Grid>
+                        </ctrl:DataVBorderBox>
+                    </Grid>
+
+                    <!-- 中部底部：实时滚动档案表（TitleFrame，留足顶部 38px 避开梯形标题） -->
+                    <ctrl:DataVBorderBox Grid.Row="2"
+                                         Variant="TitleFrame"
+                                         Title="实时归档动态"
+                                         PrimaryColor="#00e5ff"
+                                         SecondaryColor="#1bcfb4"
+                                         Padding="14 38 14 12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- 表头 -->
+                            <Border Grid.Row="0" Background="#0c2640" Padding="10 7" Margin="0 0 0 2">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="86"/>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="70"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="时间" FontSize="12" FontWeight="SemiBold" Foreground="#00e5ff"/>
+                                    <TextBlock Grid.Column="1" Text="区域 / 点位" FontSize="12" FontWeight="SemiBold" Foreground="#00e5ff"/>
+                                    <TextBlock Grid.Column="2" Text="档案类型" FontSize="12" FontWeight="SemiBold" Foreground="#00e5ff"/>
+                                    <TextBlock Grid.Column="3" Text="状态" FontSize="12" FontWeight="SemiBold" Foreground="#00e5ff" TextAlignment="Right"/>
+                                </Grid>
+                            </Border>
+
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding ScrollRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="#112a44" BorderThickness="0 0 0 1" Padding="10 7">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="86"/>
+                                                        <ColumnDefinition Width="120"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="70"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding Time}" FontFamily="Consolas" FontSize="11.5" Foreground="#8fa6bc"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Area}" FontSize="12" Foreground="#e6edf3" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding FileType}" FontSize="12" Foreground="#b8cde0" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Grid.Column="3" Text="{Binding Status}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding StatusColor}" TextAlignment="Right"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </ctrl:DataVBorderBox>
+                </Grid>
+
+                <!-- 右侧：三库概览卡片 + 近 7 日趋势组合图 -->
+                <Grid Grid.Column="4">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="260"/>
+                        <RowDefinition Height="12"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <ctrl:DataVBorderBox Grid.Row="0"
+                                         Variant="CircuitHeader"
+                                         Title="分库档案概览"
+                                         PrimaryColor="#1bcfb4"
+                                         SecondaryColor="#00e5ff"
+                                         Padding="12 38 12 10">
+                        <ItemsControl ItemsSource="{Binding SummaryCards}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#0a1f36" BorderBrush="#1a3b5c" BorderThickness="1" CornerRadius="4" Padding="10 8" Margin="0 0 0 7">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Left">
+                                                <TextBlock Text="{Binding Title}" FontSize="11.5" Foreground="#8fa6bc"/>
+                                                <TextBlock Text="{Binding TotalText}" FontSize="18" FontWeight="Bold" FontFamily="Consolas" Foreground="{Binding AccentHex}"/>
+                                            </StackPanel>
+                                            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding SubLabel}" FontSize="10.5" Foreground="#8fa6bc" HorizontalAlignment="Right"/>
+                                                <TextBlock Text="{Binding SubValue}" FontSize="14" FontWeight="SemiBold" Foreground="#e6edf3" HorizontalAlignment="Right"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ctrl:DataVBorderBox>
+
+                    <ctrl:DataVBorderBox Grid.Row="2"
+                                         Variant="Chamfered"
+                                         PrimaryColor="#1bcfb4"
+                                         SecondaryColor="#00e5ff"
+                                         Padding="18 16 18 22">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="近 7 日归档与审核趋势" FontSize="13.5" FontWeight="SemiBold" Foreground="#e6f7ff" Margin="0 0 0 8"/>
+                            <lvc:CartesianChart Grid.Row="1"
+                                                MinHeight="210"
+                                                Margin="0 0 0 6"
+                                                Series="{Binding DailyArchiveSeries}"
+                                                XAxes="{Binding DailyArchiveXAxes}"
+                                                YAxes="{Binding DailyArchiveYAxes}"
+                                                LegendPosition="Top"
+                                                LegendTextPaint="{Binding DarkLegendTextPaint}"/>
+                        </Grid>
+                    </ctrl:DataVBorderBox>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

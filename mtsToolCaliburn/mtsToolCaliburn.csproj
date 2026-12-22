@@ -61,6 +61,14 @@
   <ItemGroup>
     <Compile Include="AppBootstrapper.cs" />
     <Compile Include="Commons\GlobalSolutionCenter.cs" />
+    <Compile Include="Commons\Charts\AmapProviders.cs" />
+    <Compile Include="Commons\Charts\CirclePackingChartControl.cs" />
+    <Compile Include="Commons\Charts\FishboneDiagramControl.cs" />
+    <Compile Include="Commons\Charts\GMapControlBehavior.cs" />
+    <Compile Include="Commons\Charts\LiquidFillChartControl.cs" />
+    <Compile Include="Commons\Charts\SunburstChartControl.cs" />
+    <Compile Include="Commons\Charts\ZoomPanBehavior.cs" />
+    <Compile Include="Commons\Controls\DataVBorderBox.cs" />
     <Compile Include="Commons\IDialogService.cs" />
     <Compile Include="Commons\IScreenFactory.cs" />
     <Compile Include="Commons\MahAppsDialogService.cs" />
@@ -76,6 +84,8 @@
     <Compile Include="Commons\DataTable\DynamicDataTableProvider.cs" />
     <Compile Include="Commons\DataTable\DynamicTableModels.cs" />
     <Compile Include="Commons\DataTable\FilterConditionEvaluator.cs" />
+    <Compile Include="Commons\DataTable\FishboneConnector.cs" />
+    <Compile Include="Commons\DataTable\FishboneNode.cs" />
     <Compile Include="Commons\DataTable\IDataTableProvider.cs" />
     <Compile Include="Commons\DataTable\InMemoryDataTableProvider.cs" />
     <Compile Include="Commons\DataTable\PagedRequest.cs" />
@@ -117,6 +127,7 @@
     <Compile Include="ViewModels\Pages\AdvancedChartPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\BadgesPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\BaseChartPageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\BorderBoxPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\BasicTablePageViewModel.cs" />
     <Compile Include="ViewModels\Pages\ButtonsPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\DashboardPageViewModel.cs" />
@@ -124,9 +135,14 @@
     <Compile Include="ViewModels\Pages\DynamicTablePageViewModel.cs" />
     <Compile Include="ViewModels\Pages\Error404PageViewModel.cs" />
     <Compile Include="ViewModels\Pages\Error500PageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\FishboneTablePageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\GreenLayoutFormPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\IconsPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\LoginPageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MapChartPageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MonitorScreenPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\PermissionFormPageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\RealMapPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\RegisterPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\SignInViewModel.cs" />
     <Compile Include="ViewModels\Pages\StepFormPageViewModel.cs" />
@@ -163,6 +179,9 @@
     </PackageReference>
     <PackageReference Include="DataGridExtensions">
       <Version>2.9.1</Version>
+    </PackageReference>
+    <PackageReference Include="GMap.NET.WinPresentation">
+      <Version>2.1.7</Version>
     </PackageReference>
     <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF">
       <Version>2.2.0</Version>
@@ -231,6 +250,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\Pages\BorderBoxPageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\Pages\BasicTablePageView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -255,11 +278,31 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\Pages\FishboneTablePageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Pages\GreenLayoutFormPageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\Pages\IconsPageView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\Pages\MapChartPageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Pages\MonitorScreenPageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\Pages\PermissionFormPageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Pages\RealMapPageView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

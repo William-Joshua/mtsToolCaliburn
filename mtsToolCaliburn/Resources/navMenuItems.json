@@ -35,6 +35,12 @@
               "title": "Typography",
               "url": "Pages.TypographyPageViewModel",
               "master": true
+            },
+            {
+              "name": "border_box",
+              "title": "BorderBox",
+              "url": "Pages.BorderBoxPageViewModel",
+              "master": true
             }
           ]
         }
@@ -67,6 +73,12 @@
               "title": "Permission Form",
               "url": "Pages.PermissionFormPageViewModel",
               "master": true
+            },
+            {
+              "name": "green_layout_form",
+              "title": "Green Layout Form",
+              "url": "Pages.GreenLayoutFormPageViewModel",
+              "master": true
             }
           ]
         }
@@ -90,6 +102,18 @@
               "name": "advanced_chart",
               "title": "Advanced Chart",
               "url": "Pages.AdvancedChartPageViewModel",
+              "master": true
+            },
+            {
+              "name": "map_chart",
+              "title": "Map Chart",
+              "url": "Pages.MapChartPageViewModel",
+              "master": true
+            },
+            {
+              "name": "real_map",
+              "title": "Real Map (高德)",
+              "url": "Pages.RealMapPageViewModel",
               "master": true
             }
           ]
@@ -120,6 +144,12 @@
               "name": "dynamic_table",
               "title": "Dynamic table",
               "url": "Pages.DynamicTablePageViewModel",
+              "master": true
+            },
+            {
+              "name": "fishbone_table",
+              "title": "Fishbone table",
+              "url": "Pages.FishboneTablePageViewModel",
               "master": true
             }
           ]
@@ -156,6 +186,12 @@
               "name": "_500",
               "title": "500",
               "url": "Pages.Error500PageViewModel",
+              "master": false
+            },
+            {
+              "name": "monitor_screen",
+              "title": "Monitor Screen",
+              "url": "Pages.MonitorScreenPageViewModel",
               "master": false
             }
           ]

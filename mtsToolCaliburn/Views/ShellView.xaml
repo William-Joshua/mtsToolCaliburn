@@ -7,13 +7,14 @@
          WindowStartupLocation="CenterScreen" ShowTitleBar="False"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:commons="clr-namespace:mtsToolCaliburn.Commons"
+        cal:Message.Attach="[Event PreviewKeyDown] = [Action OnWindowPreviewKeyDown($eventArgs)]"
          ShowCloseButton="False" ShowMinButton="False" ShowMaxRestoreButton="False">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="70"></RowDefinition>
+            <RowDefinition Height="{Binding TopBarRowHeight}"></RowDefinition>
             <RowDefinition Height="*"></RowDefinition>
         </Grid.RowDefinitions>
-        <Grid Grid.Row="0">
+        <Grid Grid.Row="0" Visibility="{Binding TopBarVisibility}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="logoCol" Width="{Binding NavBarColumnWidth}" />
                 <ColumnDefinition Width ="*" />

@@ -45,12 +45,90 @@ namespace mtsToolCaliburn
 
         public GridLength NavBarColumnWidth
         {
-            get { return _isNavBarExpanded ? new GridLength(260) : new GridLength(0); }
+            get { return _isNavBarExpanded && !_isBigScreenFullScreen ? new GridLength(260) : new GridLength(0); }
         }
 
         public Visibility NavBarVisibility
         {
-            get { return _isNavBarExpanded ? Visibility.Visible : Visibility.Collapsed; }
+            get { return _isNavBarExpanded && !_isBigScreenFullScreen ? Visibility.Visible : Visibility.Collapsed; }
+        }
+
+        private bool _isBigScreenFullScreen;
+        private WindowState _previousWindowState = WindowState.Normal;
+        private WindowStyle _previousWindowStyle = WindowStyle.SingleBorderWindow;
+
+        public bool IsBigScreenFullScreen
+        {
+            get { return _isBigScreenFullScreen; }
+            private set
+            {
+                if (_isBigScreenFullScreen == value)
+                {
+                    return;
+                }
+
+                _isBigScreenFullScreen = value;
+                NotifyOfPropertyChange(() => IsBigScreenFullScreen);
+                NotifyOfPropertyChange(() => TopBarRowHeight);
+                NotifyOfPropertyChange(() => TopBarVisibility);
+                NotifyOfPropertyChange(() => NavBarColumnWidth);
+                NotifyOfPropertyChange(() => NavBarVisibility);
+            }
+        }
+
+        public GridLength TopBarRowHeight
+        {
+            get { return _isBigScreenFullScreen ? new GridLength(0) : new GridLength(70); }
+        }
+
+        public Visibility TopBarVisibility
+        {
+            get { return _isBigScreenFullScreen ? Visibility.Collapsed : Visibility.Visible; }
+        }
+
+        public void ToggleBigScreenFullScreen()
+        {
+            SetBigScreenFullScreen(!_isBigScreenFullScreen);
+        }
+
+        public void SetBigScreenFullScreen(bool enable)
+        {
+            Window mainWindow = Application.Current != null ? Application.Current.MainWindow : null;
+            if (mainWindow == null || _isBigScreenFullScreen == enable)
+            {
+                return;
+            }
+
+            if (enable)
+            {
+                _previousWindowState = mainWindow.WindowState;
+                _previousWindowStyle = mainWindow.WindowStyle;
+                mainWindow.WindowStyle = WindowStyle.None;
+                mainWindow.WindowState = WindowState.Maximized;
+                IsBigScreenFullScreen = true;
+            }
+            else
+            {
+                mainWindow.WindowStyle = _previousWindowStyle;
+                mainWindow.WindowState = _previousWindowState;
+                IsBigScreenFullScreen = false;
+            }
+        }
+
+        public void OnWindowPreviewKeyDown(KeyEventArgs e)
+        {
+            if (e == null)
+            {
+                return;
+            }
+
+            // WPF 中 F10 属于系统键，必须同时检查 Key.System + SystemKey.F10
+            bool isF10 = e.Key == Key.F10 || (e.Key == Key.System && e.SystemKey == Key.F10);
+            if (isF10)
+            {
+                ToggleBigScreenFullScreen();
+                e.Handled = true;
+            }
         }
 
         public void ToggleNavBar()
