@@ -1,0 +1,284 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.IconsPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:cal="http://www.caliburnproject.org"
+             mc:Ignorable="d"
+             d:DesignHeight="680" d:DesignWidth="1060">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="320"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧：类别切换 + 搜索 + 图标分页网格 -->
+        <Border Grid.Column="0" Style="{StaticResource container}" Margin="0 0 12 0">
+            <Grid Margin="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- 顶部工具栏：类别下拉 + 搜索框 -->
+                <Grid Grid.Row="0" Margin="0 0 0 10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="220"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="图标类别：" FontSize="13" Foreground="#495057"
+                               VerticalAlignment="Center" Margin="0 0 8 0"/>
+
+                    <ComboBox Grid.Column="1"
+                              Style="{StaticResource select-primary}"
+                              ItemsSource="{Binding Categories}"
+                              SelectedItem="{Binding SelectedCategory}"
+                              DisplayMemberPath="DisplayName"
+                              Height="32"/>
+
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBox Style="{StaticResource textbox-primary}"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Width="210"
+                                 Height="32"
+                                 VerticalContentAlignment="Center"
+                                 mah:TextBoxHelper.Watermark="Search icon name..."/>
+                        <Button Style="{StaticResource btn-outline-primary}"
+                                Height="32"
+                                Padding="10 0"
+                                Margin="6 0 0 0"
+                                IsEnabled="{Binding HasSearchText}"
+                                ToolTip="Clear search"
+                                cal:Message.Attach="[Event Click] = [Action ClearSearch()]">
+                            <iconPacks:PackIconMaterial Kind="Close" Width="12" Height="12"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 状态信息栏 -->
+                <TextBlock Grid.Row="1"
+                           Text="{Binding StatusMessage}"
+                           Foreground="#6c757d"
+                           FontSize="12"
+                           Margin="0 0 0 8"/>
+
+                <!-- 图标网格 -->
+                <ScrollViewer Grid.Row="2"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              MaxHeight="520">
+                    <ItemsControl ItemsSource="{Binding VisibleIcons}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Margin="4"
+                                        Width="86"
+                                        Height="76"
+                                        Cursor="Hand"
+                                        ToolTip="{Binding Name}"
+                                        cal:Message.Attach="[Event Click] = [Action SelectIcon($dataContext)]">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Background" Value="#faf7fc"/>
+                                            <Setter Property="BorderBrush" Value="#ede7f3"/>
+                                            <Setter Property="BorderThickness" Value="1"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="CardBorder"
+                                                                Background="{TemplateBinding Background}"
+                                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                                CornerRadius="6"
+                                                                Padding="6">
+                                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                                <iconPacks:PackIconControl Kind="{Binding Kind}"
+                                                                                           Width="24"
+                                                                                           Height="24"
+                                                                                           Foreground="#495057"
+                                                                                           HorizontalAlignment="Center"
+                                                                                           Margin="0 0 0 6"/>
+                                                                <TextBlock Text="{Binding Name}"
+                                                                           FontSize="10"
+                                                                           Foreground="#6c757d"
+                                                                           TextTrimming="CharacterEllipsis"
+                                                                           MaxWidth="72"
+                                                                           HorizontalAlignment="Center"/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="CardBorder" Property="Background" Value="#f2e7ff"/>
+                                                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="#b66dff"/>
+                                                            </Trigger>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter TargetName="CardBorder" Property="Background" Value="#ead6ff"/>
+                                                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="#8e44ad"/>
+                                                                <Setter TargetName="CardBorder" Property="BorderThickness" Value="1.5"/>
+                                                            </DataTrigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- 复用统一分页栏 -->
+                <ContentControl Grid.Row="3" cal:View.Model="{Binding PaginationBar}"/>
+            </Grid>
+        </Border>
+
+        <!-- 右侧：放大预览 + 颜色选择 + XAML 复制 -->
+        <Border Grid.Column="1" Style="{StaticResource container}" VerticalAlignment="Top">
+            <StackPanel Margin="16">
+                <DockPanel Margin="0 0 0 12">
+                    <Label Style="{StaticResource card-title}" Content="Icon Preview" Padding="0" DockPanel.Dock="Left"/>
+                    <Button Style="{StaticResource btn-outline-primary}"
+                            Content="{Binding BackgroundToggleText}"
+                            Height="26"
+                            Padding="8 0"
+                            FontSize="11"
+                            HorizontalAlignment="Right"
+                            Cursor="Hand"
+                            cal:Message.Attach="[Event Click] = [Action TogglePreviewBackground()]"/>
+                </DockPanel>
+
+                <!-- 放大预览画布 -->
+                <Border Height="210"
+                        Background="{Binding PreviewStageBackground}"
+                        BorderBrush="#e6e9ed"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Margin="0 0 0 14">
+                    <Grid>
+                        <iconPacks:PackIconControl Kind="{Binding SelectedIcon.Kind}"
+                                                   Width="{Binding PreviewSize}"
+                                                   Height="{Binding PreviewSize}"
+                                                   Foreground="{Binding PreviewBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+                <!-- 图标名称与类别 -->
+                <TextBlock Text="{Binding SelectedIcon.Name, FallbackValue='未选择图标'}"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="#343a40"
+                           TextTrimming="CharacterEllipsis"
+                           Margin="0 0 0 2"/>
+                <TextBlock Text="{Binding SelectedIcon.Category.EnumTypeName}"
+                           FontSize="12"
+                           Foreground="#6c757d"
+                           Margin="0 0 0 14"/>
+
+                <!-- 缩放尺寸滑块 -->
+                <DockPanel Margin="0 0 0 4">
+                    <TextBlock Text="预览大小" FontSize="12" Foreground="#495057" DockPanel.Dock="Left"/>
+                    <TextBlock Text="{Binding PreviewSizeText}" FontSize="12" Foreground="#8e44ad"
+                               FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                </DockPanel>
+                <Slider Minimum="32" Maximum="176" Value="{Binding PreviewSize}"
+                        TickFrequency="8" IsSnapToTickEnabled="True" Margin="0 0 0 14"/>
+
+                <!-- 颜色选择 -->
+                <DockPanel Margin="0 0 0 6">
+                    <TextBlock Text="图标颜色" FontSize="12" Foreground="#495057" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+                    <TextBox Text="{Binding PreviewColorHex, UpdateSourceTrigger=PropertyChanged}"
+                             Width="86"
+                             Height="26"
+                             FontSize="12"
+                             Padding="6 0"
+                             VerticalContentAlignment="Center"
+                             HorizontalAlignment="Right"
+                             BorderBrush="#dcd3e4"/>
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding ColorPresets}" Margin="0 0 0 16">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Margin="0 0 6 6"
+                                    Width="26"
+                                    Height="26"
+                                    Cursor="Hand"
+                                    ToolTip="{Binding Name}"
+                                    cal:Message.Attach="[Event Click] = [Action SelectColor($dataContext)]">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="SwatchRing"
+                                                CornerRadius="13"
+                                                Padding="2"
+                                                BorderThickness="2"
+                                                BorderBrush="Transparent">
+                                            <Border Background="{Binding Brush}"
+                                                    CornerRadius="10"
+                                                    BorderBrush="#d0d0d0"
+                                                    BorderThickness="1"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter TargetName="SwatchRing" Property="BorderBrush" Value="#8e44ad"/>
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- XAML 片段与复制按钮 -->
+                <TextBlock Text="XAML 用法" FontSize="12" Foreground="#495057" Margin="0 0 0 4"/>
+                <TextBox Text="{Binding SelectedIconXaml, Mode=OneWay}"
+                         IsReadOnly="True"
+                         TextWrapping="Wrap"
+                         Background="#f5f3f7"
+                         BorderBrush="#e2d8ec"
+                         Padding="8 6"
+                         FontSize="11"
+                         FontFamily="Consolas"
+                         Margin="0 0 0 12"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0"
+                            Style="{StaticResource btn-outline-primary}"
+                            Content="复制名称"
+                            Height="34"
+                            Cursor="Hand"
+                            cal:Message.Attach="[Event Click] = [Action CopyIconName()]"/>
+                    <Button Grid.Column="2"
+                            Style="{StaticResource btn-gradient-primary}"
+                            Content="复制 XAML"
+                            Height="34"
+                            Cursor="Hand"
+                            cal:Message.Attach="[Event Click] = [Action CopyIconXaml()]"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

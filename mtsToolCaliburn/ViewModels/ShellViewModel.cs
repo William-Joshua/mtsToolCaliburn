@@ -1,95 +1,214 @@
 using System;
-using System.ComponentModel.Composition;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 using Caliburn.Micro;
-using MahApps.Metro.IconPacks;
 using mtsToolCaliburn.Commons;
 using mtsToolCaliburn.ViewModels.Components;
 using mtsToolCaliburn.ViewModels.Pages;
 using mtsToolCaliburn.ViewModels.Templates;
 
-namespace mtsToolCaliburn {
-    [Export(typeof(IShell))]
+namespace mtsToolCaliburn
+{
     public class ShellViewModel : Conductor<Screen>, IShell
     {
-        public NavigateBarViewModel NavBarItem { get; set; }
-        public LoginUserCardViewModel LoginUserCardInfo { get; set; }
+        private readonly IScreenFactory _screenFactory;
 
-        public Screen _mainScreen;
+        public NavigateBarViewModel NavBarItem { get; }
+        public LoginUserCardViewModel LoginUserCardInfo { get; }
+
         public Screen MainWindow
         {
-            get
-            {
-                return _mainScreen;
-            }
+            get { return ActiveItem; }
+        }
+
+        private bool _isNavBarExpanded = true;
+        public bool IsNavBarExpanded
+        {
+            get { return _isNavBarExpanded; }
             set
             {
-                _mainScreen = value;
-                NotifyOfPropertyChange(() => MainWindow);
-            }
-        }
-
-        public ShellViewModel()
-        {
-            InitializeHomePage();
-        }
-        public void InitializeHomePage()
-        {
-            NavBarItem = new NavigateBarViewModel();
-            LoginUserCardInfo = new LoginUserCardViewModel();
-            MainWindow = new DashboardPageViewModel();
-        }
-
-        public void Navigate2Screen(object sender)
-        {
-            NavigateBarItemViewModel navigateBarItemViewModel = sender as NavigateBarItemViewModel;
-            if(navigateBarItemViewModel != null)
-            {
-                if (navigateBarItemViewModel.NavItemUrlPage == string.Empty)
-                    return;
-                if(!navigateBarItemViewModel.NavPageEnableMasterTemplate)
+                if (_isNavBarExpanded == value)
                 {
-                    Type type = Type.GetType(GlobalSolutionCenter.GetScreenFullPageUrlClass(navigateBarItemViewModel.NavItemUrlPage));
-                    Screen screen = System.Activator.CreateInstance(type) as Screen;
-                    MainWindow = screen;
                     return;
                 }
-                PurpleGenericTemplateViewModel purpleGenericTemplateViewModel = new PurpleGenericTemplateViewModel();
-                purpleGenericTemplateViewModel.NavPageTitle = navigateBarItemViewModel.NavItemNameTitle;
-                purpleGenericTemplateViewModel.NavTabGroupName = navigateBarItemViewModel.NavItemNameTitle;
-                purpleGenericTemplateViewModel.NavPageUrlPage = navigateBarItemViewModel.NavItemUrlPage;
 
-                MainWindow = purpleGenericTemplateViewModel;
+                _isNavBarExpanded = value;
+                NotifyOfPropertyChange(() => IsNavBarExpanded);
+                NotifyOfPropertyChange(() => NavBarColumnWidth);
+                NotifyOfPropertyChange(() => NavBarVisibility);
+            }
+        }
+
+        public GridLength NavBarColumnWidth
+        {
+            get { return _isNavBarExpanded ? new GridLength(260) : new GridLength(0); }
+        }
+
+        public Visibility NavBarVisibility
+        {
+            get { return _isNavBarExpanded ? Visibility.Visible : Visibility.Collapsed; }
+        }
+
+        public void ToggleNavBar()
+        {
+            IsNavBarExpanded = !IsNavBarExpanded;
+        }
+
+        private string _menuSearchText = string.Empty;
+        public string MenuSearchText
+        {
+            get { return _menuSearchText; }
+            set
+            {
+                if (string.Equals(_menuSearchText, value, StringComparison.Ordinal))
+                {
+                    return;
+                }
+
+                _menuSearchText = value ?? string.Empty;
+                NotifyOfPropertyChange(() => MenuSearchText);
+                NavBarItem.FilterMenus(_menuSearchText, expandMatches: false);
+            }
+        }
+
+        public void SearchMenuOnEnter(KeyEventArgs e)
+        {
+            if (e != null && e.Key == Key.Enter)
+            {
+                IsNavBarExpanded = true;
+                NavBarItem.FilterMenus(_menuSearchText, expandMatches: true);
+            }
+        }
+
+        public ShellViewModel(
+            NavigateBarViewModel navBarItem,
+            LoginUserCardViewModel loginUserCardInfo,
+            IScreenFactory screenFactory)
+        {
+            NavBarItem = navBarItem ?? throw new ArgumentNullException(nameof(navBarItem));
+            LoginUserCardInfo = loginUserCardInfo ?? throw new ArgumentNullException(nameof(loginUserCardInfo));
+            _screenFactory = screenFactory ?? throw new ArgumentNullException(nameof(screenFactory));
+        }
+
+        protected override async Task OnInitializedAsync(CancellationToken cancellationToken)
+        {
+            await base.OnInitializedAsync(cancellationToken);
+            await InitializeHomePageAsync(cancellationToken);
+        }
+
+        public async Task InitializeHomePageAsync(CancellationToken cancellationToken = default(CancellationToken))
+        {
+            DashboardPageViewModel homePage = _screenFactory.Create<DashboardPageViewModel>();
+            if (homePage != null)
+            {
+                await ActivateItemAsync(homePage, cancellationToken);
+            }
+        }
+
+        protected override async Task ChangeActiveItemAsync(Screen newItem, bool closePrevious, CancellationToken cancellationToken)
+        {
+            await base.ChangeActiveItemAsync(newItem, closePrevious, cancellationToken);
+            NotifyOfPropertyChange(() => MainWindow);
+        }
+
+        public async Task Navigate2Screen(object sender)
+        {
+            NavigateBarItemViewModel navigateBarItemViewModel = sender as NavigateBarItemViewModel;
+            if (navigateBarItemViewModel != null)
+            {
+                await NavigateToTargetAsync(
+                    navigateBarItemViewModel.NavItemUrlPage,
+                    navigateBarItemViewModel.NavPageEnableMasterTemplate,
+                    navigateBarItemViewModel.NavItemNameTitle,
+                    navigateBarItemViewModel.NavItemNameTitle);
                 return;
             }
+
             NavigateSubItemMenu navigateSubItemMenu = sender as NavigateSubItemMenu;
             if (navigateSubItemMenu != null)
             {
-                if (navigateSubItemMenu.NavSubItemUrlPage == string.Empty)
-                    return;
-                if (!navigateSubItemMenu.NavPageEnableMasterTemplate)
-                {
-                    Type type = Type.GetType(GlobalSolutionCenter.GetScreenFullPageUrlClass(navigateSubItemMenu.NavSubItemUrlPage));
-                    Screen screen = System.Activator.CreateInstance(type) as Screen;
-                    MainWindow = screen;
-                    return;
-                }
-                PurpleGenericTemplateViewModel purpleGenericTemplateViewModel = new PurpleGenericTemplateViewModel();
-                purpleGenericTemplateViewModel.NavPageTitle = navigateSubItemMenu.NavSubItemNameTitle;
-                purpleGenericTemplateViewModel.NavTabGroupName = navigateSubItemMenu.NavParentGroupName;
-                purpleGenericTemplateViewModel.NavPageUrlPage = navigateSubItemMenu.NavSubItemUrlPage;
-                MainWindow = purpleGenericTemplateViewModel;
-                return;
+                await NavigateToTargetAsync(
+                    navigateSubItemMenu.NavSubItemUrlPage,
+                    navigateSubItemMenu.NavPageEnableMasterTemplate,
+                    navigateSubItemMenu.NavSubItemNameTitle,
+                    navigateSubItemMenu.NavParentGroupName);
             }
         }
-        
+
+        private async Task NavigateToTargetAsync(string pageUrl, bool enableMasterTemplate, string pageTitle, string groupName)
+        {
+            if (string.IsNullOrWhiteSpace(pageUrl))
+            {
+                return;
+            }
+
+            if (!enableMasterTemplate)
+            {
+                Screen screen = _screenFactory.CreateByPageUrl(pageUrl);
+                if (screen != null)
+                {
+                    await ActivateItemAsync(screen, CancellationToken.None);
+                }
+                return;
+            }
+
+            PurpleGenericTemplateViewModel templateViewModel = _screenFactory.Create<PurpleGenericTemplateViewModel>();
+            if (templateViewModel == null)
+            {
+                return;
+            }
+
+            templateViewModel.NavPageTitle = pageTitle;
+            templateViewModel.NavTabGroupName = groupName;
+            templateViewModel.NavPageUrlPage = pageUrl;
+            await ActivateItemAsync(templateViewModel, CancellationToken.None);
+        }
 
         public void PowerOff()
         {
             Application.Current.Shutdown();
         }
-        
-        #region ����������
+
+        /// <summary>
+        /// 返回页面顶部：复位主内容区及子页面内所有滚动容器到顶部。
+        /// </summary>
+        public void ScrollToTop()
+        {
+            FrameworkElement view = GetView() as FrameworkElement;
+            if (view == null)
+            {
+                return;
+            }
+
+            ScrollViewer mainScrollViewer = view.FindName("MainScrollViewer") as ScrollViewer;
+            if (mainScrollViewer != null)
+            {
+                mainScrollViewer.ScrollToTop();
+                ResetInnerScrollViewers(mainScrollViewer);
+            }
+        }
+
+        private static void ResetInnerScrollViewers(DependencyObject parent)
+        {
+            int count = VisualTreeHelper.GetChildrenCount(parent);
+            for (int i = 0; i < count; i++)
+            {
+                DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+                ScrollViewer sv = child as ScrollViewer;
+                if (sv != null)
+                {
+                    sv.ScrollToTop();
+                }
+
+                ResetInnerScrollViewers(child);
+            }
+        }
+
+        #region 主窗体缩放
         public void WindowFullScreen()
         {
             if (_fullScreenState != ScreenState.Max)
@@ -103,28 +222,24 @@ namespace mtsToolCaliburn {
                 _fullScreenState = ScreenState.Normal;
             }
         }
+
         public void WindowMinimizeScreen()
         {
             Application.Current.MainWindow.WindowState = WindowState.Minimized;
         }
+
         private ScreenState _fullScreenState = ScreenState.Normal;
         public ScreenState FullScreenState
         {
-            get
-            {
-                return _fullScreenState;
-            }
-            set
-            {
-                _fullScreenState = value;
-            }
+            get { return _fullScreenState; }
+            set { _fullScreenState = value; }
         }
+
         public enum ScreenState
         {
             Max,
             Normal
         }
         #endregion
-
     }
 }

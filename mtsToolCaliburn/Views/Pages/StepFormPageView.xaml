@@ -1,0 +1,361 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.StepFormPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+             xmlns:cal="http://www.caliburnproject.org"
+             mc:Ignorable="d"
+             d:DesignHeight="640" d:DesignWidth="920">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
+    <Grid>
+        <Border Style="{StaticResource container}">
+            <Grid Margin="28 24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- 顶部标题 + 状态图例 -->
+                <DockPanel Grid.Row="0" Margin="0 0 0 20">
+                    <StackPanel DockPanel.Dock="Left">
+                        <Label Style="{StaticResource card-title}" Content="Step Form" Padding="0 0 0 2"/>
+                        <TextBlock Text="分步表单向导演示 — 已过灰色 · 当前黄色高亮 · 未执行绿色"
+                                   Foreground="#6c757d" FontSize="12"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <Border Width="10" Height="10" CornerRadius="5" Background="#adb5bd" Margin="0 0 4 0"/>
+                        <TextBlock Text="已完成" FontSize="12" Foreground="#6c757d" Margin="0 0 12 0"/>
+                        <Border Width="10" Height="10" CornerRadius="5" Background="#fed713" Margin="0 0 4 0"/>
+                        <TextBlock Text="当前" FontSize="12" Foreground="#6c757d" Margin="0 0 12 0"/>
+                        <Border Width="10" Height="10" CornerRadius="5" Background="#1bcfb4" Margin="0 0 4 0"/>
+                        <TextBlock Text="未执行" FontSize="12" Foreground="#6c757d" Margin="0 0 16 0"/>
+                        <TextBlock Text="{Binding StepSummaryText}" FontSize="13" FontWeight="SemiBold" Foreground="#b66dff"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- 步骤进度条 -->
+                <StackPanel Grid.Row="1" Margin="0 0 0 26">
+                    <ItemsControl ItemsSource="{Binding Steps}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel HorizontalAlignment="Center">
+                                    <!-- 数字圆圈（灰色=已完成 / 黄色高亮=当前 / 绿色=未执行） -->
+                                    <Border x:Name="StepCircle"
+                                            Width="40"
+                                            Height="40"
+                                            CornerRadius="20"
+                                            HorizontalAlignment="Center"
+                                            BorderThickness="3"
+                                            BorderBrush="Transparent">
+                                        <TextBlock x:Name="StepNumber"
+                                                   Text="{Binding Number}"
+                                                   FontSize="15"
+                                                   FontWeight="Bold"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <TextBlock x:Name="StepTitle"
+                                               Text="{Binding Title}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Center"
+                                               Margin="0 8 0 2"/>
+                                    <TextBlock Text="{Binding Subtitle}"
+                                               FontSize="11"
+                                               Foreground="#9c9fa6"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <!-- 已经经过：灰色 -->
+                                    <DataTrigger Binding="{Binding State}" Value="Completed">
+                                        <Setter TargetName="StepCircle" Property="Background" Value="#adb5bd"/>
+                                        <Setter TargetName="StepCircle" Property="BorderBrush" Value="#dee2e6"/>
+                                        <Setter TargetName="StepNumber" Property="Foreground" Value="White"/>
+                                        <Setter TargetName="StepTitle" Property="Foreground" Value="#6c757d"/>
+                                    </DataTrigger>
+                                    <!-- 当前步骤：黄色高亮 -->
+                                    <DataTrigger Binding="{Binding State}" Value="Current">
+                                        <Setter TargetName="StepCircle" Property="Background" Value="#fed713"/>
+                                        <Setter TargetName="StepCircle" Property="BorderBrush" Value="#fff099"/>
+                                        <Setter TargetName="StepCircle" Property="Effect">
+                                            <Setter.Value>
+                                                <DropShadowEffect Color="#f1c40f" BlurRadius="14" ShadowDepth="0" Opacity="0.65"/>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Setter TargetName="StepNumber" Property="Foreground" Value="#343a40"/>
+                                        <Setter TargetName="StepTitle" Property="Foreground" Value="#343a40"/>
+                                    </DataTrigger>
+                                    <!-- 还没执行：绿色 -->
+                                    <DataTrigger Binding="{Binding State}" Value="Pending">
+                                        <Setter TargetName="StepCircle" Property="Background" Value="#1bcfb4"/>
+                                        <Setter TargetName="StepCircle" Property="BorderBrush" Value="#b8f2e8"/>
+                                        <Setter TargetName="StepNumber" Property="Foreground" Value="White"/>
+                                        <Setter TargetName="StepTitle" Property="Foreground" Value="#0d9f8a"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- 底部整体进度条 -->
+                    <ProgressBar Margin="24 14 24 0"
+                                 Height="6"
+                                 Minimum="0"
+                                 Maximum="100"
+                                 Value="{Binding ProgressPercent, Mode=OneWay}"
+                                 Foreground="#fed713"
+                                 Background="#e6e9ed"
+                                 BorderThickness="0"/>
+                </StackPanel>
+
+                <!-- 表单内容区（按当前步骤切换） -->
+                <Border Grid.Row="2"
+                        Background="#faf7fc"
+                        BorderBrush="#e8dff0"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="24 20"
+                        MinHeight="250">
+                    <Grid>
+                        <!-- Step 1: 基本信息 -->
+                        <Grid Visibility="{Binding IsStep1, Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+                                       Text="Step 1 · 基本信息"
+                                       FontSize="16" FontWeight="SemiBold" Foreground="#343a40" Margin="0 0 0 16"/>
+
+                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0 0 0 14">
+                                <TextBlock Text="项目名称" FontSize="12" Foreground="#495057" Margin="0 0 0 4"/>
+                                <TextBox Style="{StaticResource textbox-primary}"
+                                         Text="{Binding ProjectName, UpdateSourceTrigger=PropertyChanged}"
+                                         Height="34" mah:TextBoxHelper.Watermark="请输入项目名称"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Grid.Column="2" Margin="0 0 0 14">
+                                <TextBlock Text="负责人" FontSize="12" Foreground="#495057" Margin="0 0 0 4"/>
+                                <TextBox Style="{StaticResource textbox-primary}"
+                                         Text="{Binding OwnerName, UpdateSourceTrigger=PropertyChanged}"
+                                         Height="34" mah:TextBoxHelper.Watermark="请输入负责人姓名"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Grid.Column="0">
+                                <TextBlock Text="联系邮箱" FontSize="12" Foreground="#495057" Margin="0 0 0 4"/>
+                                <TextBox Style="{StaticResource textbox-primary}"
+                                         Text="{Binding ContactEmail, UpdateSourceTrigger=PropertyChanged}"
+                                         Height="34" mah:TextBoxHelper.Watermark="name@example.com"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Grid.Column="2">
+                                <TextBlock Text="所属部门" FontSize="12" Foreground="#495057" Margin="0 0 0 4"/>
+                                <ComboBox Style="{StaticResource select-primary}"
+                                          ItemsSource="{Binding Departments}"
+                                          SelectedItem="{Binding SelectedDepartment}"
+                                          Height="34"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Step 2: 连接配置 -->
+                        <Grid Visibility="{Binding IsStep2, Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+                                       Text="Step 2 · 连接与服务配置"
+                                       FontSize="16" FontWeight="SemiBold" Foreground="#343a40" Margin="0 0 0 16"/>
+
+                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0 0 0 14">
+                                <TextBlock Text="目标环境" FontSize="12" Foreground="#495057" Margin="0 0 0 4"/>
+                                <ComboBox Style="{StaticResource select-primary}"
+                                          ItemsSource="{Binding Environments}"
+                                          SelectedItem="{Binding SelectedEnvironment}"
+                                          Height="34"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Grid.Column="2" Margin="0 0 0 14">
+                                <TextBlock Text="请求超时（秒）" FontSize="12" Foreground="#495057" Margin="0 0 0 4"/>
+                                <TextBox Style="{StaticResource textbox-primary}"
+                                         Text="{Binding TimeoutSeconds, UpdateSourceTrigger=PropertyChanged}"
+                                         Height="34" mah:TextBoxHelper.Watermark="30"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Margin="0 0 0 12">
+                                <TextBlock Text="API BaseUrl" FontSize="12" Foreground="#495057" Margin="0 0 0 4"/>
+                                <TextBox Style="{StaticResource textbox-primary}"
+                                         Text="{Binding ApiBaseUrl, UpdateSourceTrigger=PropertyChanged}"
+                                         Height="34" mah:TextBoxHelper.Watermark="https://api.example.com/v1"/>
+                            </StackPanel>
+
+                            <CheckBox Grid.Row="2" Grid.Column="0" Margin="0 66 0 0"
+                                      Content="启用 MQ 消息推送"
+                                      IsChecked="{Binding EnableMq}"/>
+                        </Grid>
+
+                        <!-- Step 3: 权限与通知 -->
+                        <Grid Visibility="{Binding IsStep3, Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+                                       Text="Step 3 · 权限与通知设置"
+                                       FontSize="16" FontWeight="SemiBold" Foreground="#343a40" Margin="0 0 0 16"/>
+
+                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0 0 0 14">
+                                <TextBlock Text="默认访问角色" FontSize="12" Foreground="#495057" Margin="0 0 0 4"/>
+                                <ComboBox Style="{StaticResource select-primary}"
+                                          ItemsSource="{Binding Roles}"
+                                          SelectedItem="{Binding SelectedRole}"
+                                          Height="34"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Grid.Column="2" Margin="0 0 0 14">
+                                <TextBlock Text="告警通知方式" FontSize="12" Foreground="#495057" Margin="0 0 0 8"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox Content="邮件通知" IsChecked="{Binding NotifyEmail}" Margin="0 0 18 0"/>
+                                    <CheckBox Content="短信通知" IsChecked="{Binding NotifySms}"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Grid.ColumnSpan="3">
+                                <TextBlock Text="备注说明" FontSize="12" Foreground="#495057" Margin="0 0 0 4"/>
+                                <TextBox Style="{StaticResource textbox-primary-multiline}"
+                                         Text="{Binding Remark, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Step 4: 确认提交 -->
+                        <Grid Visibility="{Binding IsStep4, Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+                                       Text="Step 4 · 核对信息并提交"
+                                       FontSize="16" FontWeight="SemiBold" Foreground="#343a40" Margin="0 0 0 14"/>
+
+                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0 0 0 10">
+                                <TextBlock Text="项目名称" FontSize="11" Foreground="#9c9fa6"/>
+                                <TextBlock Text="{Binding ProjectName}" FontSize="14" FontWeight="SemiBold" Foreground="#343a40"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="2" Margin="0 0 0 10">
+                                <TextBlock Text="负责人 / 部门" FontSize="11" Foreground="#9c9fa6"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding OwnerName}" FontSize="14" FontWeight="SemiBold" Foreground="#343a40"/>
+                                    <TextBlock Text=" · " FontSize="14" Foreground="#6c757d"/>
+                                    <TextBlock Text="{Binding SelectedDepartment}" FontSize="14" Foreground="#343a40"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Grid.Column="0" Margin="0 0 0 10">
+                                <TextBlock Text="目标环境 / 超时" FontSize="11" Foreground="#9c9fa6"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding SelectedEnvironment}" FontSize="14" FontWeight="SemiBold" Foreground="#343a40"/>
+                                    <TextBlock Text=" · " FontSize="14" Foreground="#6c757d"/>
+                                    <TextBlock Text="{Binding TimeoutSeconds}" FontSize="14" Foreground="#343a40"/>
+                                    <TextBlock Text="s" FontSize="14" Foreground="#343a40"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="2" Margin="0 0 0 10">
+                                <TextBlock Text="API BaseUrl" FontSize="11" Foreground="#9c9fa6"/>
+                                <TextBlock Text="{Binding ApiBaseUrl}" FontSize="14" Foreground="#343a40" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="3" Grid.Column="0" Margin="0 0 0 10">
+                                <TextBlock Text="MQ 推送 / 角色" FontSize="11" Foreground="#9c9fa6"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding EnableMqText}" FontSize="14" Foreground="#343a40"/>
+                                    <TextBlock Text=" · " FontSize="14" Foreground="#6c757d"/>
+                                    <TextBlock Text="{Binding SelectedRole}" FontSize="14" Foreground="#343a40"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Row="3" Grid.Column="2" Margin="0 0 0 10">
+                                <TextBlock Text="通知方式" FontSize="11" Foreground="#9c9fa6"/>
+                                <TextBlock Text="{Binding NotifySummary}" FontSize="14" Foreground="#343a40"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="4" Grid.ColumnSpan="3">
+                                <TextBlock Text="备注" FontSize="11" Foreground="#9c9fa6"/>
+                                <TextBlock Text="{Binding Remark}" FontSize="13" Foreground="#495057" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- 底部导航按钮 -->
+                <DockPanel Grid.Row="3" Margin="0 18 0 0">
+                    <Button Style="{StaticResource btn-outline-secondary}"
+                            Content="Reset"
+                            Width="88"
+                            Height="36"
+                            Cursor="Hand"
+                            DockPanel.Dock="Left"
+                            cal:Message.Attach="[Event Click] = [Action ResetForm()]"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource btn-outline-primary}"
+                                Content="Previous"
+                                Width="96"
+                                Height="36"
+                                Margin="0 0 10 0"
+                                Cursor="Hand"
+                                IsEnabled="{Binding CanPreviousStep}"
+                                cal:Message.Attach="[Event Click] = [Action PreviousStep()]"/>
+                        <Button Style="{StaticResource btn-gradient-primary}"
+                                Content="{Binding NextButtonText}"
+                                Width="104"
+                                Height="36"
+                                Cursor="Hand"
+                                cal:Message.Attach="[Event Click] = [Action NextOrSubmit()]"/>
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

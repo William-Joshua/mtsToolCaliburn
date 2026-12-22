@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -61,9 +61,38 @@
   <ItemGroup>
     <Compile Include="AppBootstrapper.cs" />
     <Compile Include="Commons\GlobalSolutionCenter.cs" />
+    <Compile Include="Commons\IDialogService.cs" />
+    <Compile Include="Commons\IScreenFactory.cs" />
+    <Compile Include="Commons\MahAppsDialogService.cs" />
+    <Compile Include="Commons\MouseWheelBubbleBehavior.cs" />
+    <Compile Include="Commons\PermissionService.cs" />
+    <Compile Include="Commons\IPermissionService.cs" />
+    <Compile Include="Commons\ScreenFactory.cs" />
+    <Compile Include="Commons\DataTable\AutoFilterBehavior.cs" />
+    <Compile Include="Commons\DataTable\AutoFilterCellViewModel.cs" />
+    <Compile Include="Commons\DataTable\ColumnFilterCondition.cs" />
+    <Compile Include="Commons\DataTable\DataTableController.cs" />
+    <Compile Include="Commons\DataTable\DynamicColumnsBehavior.cs" />
+    <Compile Include="Commons\DataTable\DynamicDataTableProvider.cs" />
+    <Compile Include="Commons\DataTable\DynamicTableModels.cs" />
+    <Compile Include="Commons\DataTable\FilterConditionEvaluator.cs" />
+    <Compile Include="Commons\DataTable\IDataTableProvider.cs" />
+    <Compile Include="Commons\DataTable\InMemoryDataTableProvider.cs" />
+    <Compile Include="Commons\DataTable\PagedRequest.cs" />
+    <Compile Include="Commons\DataTable\PagedResult.cs" />
     <Compile Include="ILoginPage.cs" />
     <Compile Include="Models\DataTableEntry.cs" />
     <Compile Include="Models\NavigateMenusRootObject.cs" />
+    <Compile Include="Repositories\Abstractions\IApiClient.cs" />
+    <Compile Include="Repositories\Abstractions\IDataTableRepository.cs" />
+    <Compile Include="Repositories\Abstractions\IDynamicTableRepository.cs" />
+    <Compile Include="Repositories\Abstractions\IMessageQueueClient.cs" />
+    <Compile Include="Repositories\Abstractions\INavigationMenuRepository.cs" />
+    <Compile Include="Repositories\Api\RestApiClient.cs" />
+    <Compile Include="Repositories\Local\JsonNavigationMenuRepository.cs" />
+    <Compile Include="Repositories\Local\MockDataTableRepository.cs" />
+    <Compile Include="Repositories\Local\MockDynamicTableRepository.cs" />
+    <Compile Include="Repositories\Messaging\InMemoryMessageQueueClient.cs" />
     <Compile Include="Properties\AssemblyInfo.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -80,20 +109,30 @@
     <Compile Include="ViewModels\Components\LoginUserCardViewModel.cs" />
     <Compile Include="ViewModels\Components\NavigateBarItemViewModel.cs" />
     <Compile Include="ViewModels\Components\NavigateBarViewModel.cs" />
+    <Compile Include="ViewModels\Components\PaginationBarViewModel.cs" />
+    <Compile Include="ViewModels\Components\TableFilterBarViewModel.cs" />
     <Compile Include="ViewModels\Components\UserBusinessCardViewModel.cs" />
     <Compile Include="IShell.cs" />
+    <Compile Include="ViewModels\Dialogs\OrderDetailDialogViewModel.cs" />
+    <Compile Include="ViewModels\Pages\AdvancedChartPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\BadgesPageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\BaseChartPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\BasicTablePageViewModel.cs" />
     <Compile Include="ViewModels\Pages\ButtonsPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\DashboardPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\DataTablePageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\DynamicTablePageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\Error404PageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\Error500PageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\IconsPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\LoginPageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\PermissionFormPageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\RegisterPageViewModel.cs" />
     <Compile Include="ViewModels\Pages\SignInViewModel.cs" />
+    <Compile Include="ViewModels\Pages\StepFormPageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\TypographyPageViewModel.cs" />
     <Compile Include="ViewModels\ShellViewModel.cs" />
     <Compile Include="ViewModels\Templates\PurpleGenericTemplateViewModel.cs" />
-    <Compile Include="Views\Components\NavigateBarItemView.xaml.cs">
-      <DependentUpon>NavigateBarItemView.xaml</DependentUpon>
-    </Compile>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
@@ -114,37 +153,37 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Caliburn.Micro">
-      <Version>3.2.0</Version>
+      <Version>5.0.258</Version>
     </PackageReference>
     <PackageReference Include="Caliburn.Micro.Core">
-      <Version>3.2.0</Version>
-    </PackageReference>
-    <PackageReference Include="Caliburn.Micro.Start">
-      <Version>3.2.0</Version>
+      <Version>5.0.258</Version>
     </PackageReference>
     <PackageReference Include="ControlzEx">
-      <Version>4.3.1</Version>
+      <Version>7.0.4</Version>
     </PackageReference>
-    <PackageReference Include="LiveCharts">
-      <Version>0.9.7</Version>
+    <PackageReference Include="DataGridExtensions">
+      <Version>2.9.1</Version>
     </PackageReference>
-    <PackageReference Include="LiveCharts.Wpf">
-      <Version>0.9.7</Version>
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF">
+      <Version>2.2.0</Version>
     </PackageReference>
     <PackageReference Include="MahApps.Metro">
-      <Version>2.1.1</Version>
+      <Version>3.0.0</Version>
     </PackageReference>
     <PackageReference Include="MahApps.Metro.IconPacks">
-      <Version>4.2.0</Version>
+      <Version>6.2.1</Version>
     </PackageReference>
     <PackageReference Include="Newtonsoft.Json">
-      <Version>12.0.3</Version>
+      <Version>13.0.4</Version>
+    </PackageReference>
+    <PackageReference Include="RestSharp">
+      <Version>114.1.0</Version>
     </PackageReference>
     <PackageReference Include="SharpVectors">
-      <Version>1.0.0</Version>
+      <Version>1.8.6</Version>
     </PackageReference>
     <PackageReference Include="System.ComponentModel.Composition">
-      <Version>4.7.0</Version>
+      <Version>11.0.1</Version>
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
@@ -164,11 +203,31 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Views\Components\PaginationBarView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Components\TableFilterBarView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\Components\UserBusinessCardView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\Dialogs\OrderDetailDialogView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\Pages\AdvancedChartPageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\Pages\BadgesPageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Pages\BaseChartPageView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -181,6 +240,30 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Pages\DataTablePageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Pages\DynamicTablePageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Pages\Error404PageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Pages\Error500PageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Pages\IconsPageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Pages\PermissionFormPageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Pages\RegisterPageView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -221,6 +304,14 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Views\Pages\SignInView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Pages\StepFormPageView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Pages\TypographyPageView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

@@ -6,6 +6,7 @@
         Title="MTS Tools Console" TitleCharacterCasing="Normal"
          WindowStartupLocation="CenterScreen" ShowTitleBar="False"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:commons="clr-namespace:mtsToolCaliburn.Commons"
          ShowCloseButton="False" ShowMinButton="False" ShowMaxRestoreButton="False">
     <Grid>
         <Grid.RowDefinitions>
@@ -14,38 +15,52 @@
         </Grid.RowDefinitions>
         <Grid Grid.Row="0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="logoCol" Width="260" />
+                <ColumnDefinition x:Name="logoCol" Width="{Binding NavBarColumnWidth}" />
                 <ColumnDefinition Width ="*" />
             </Grid.ColumnDefinitions>
-            <Grid Grid.Column="0" Cursor="Hand" >
+            <Grid Grid.Column="0" Cursor="Hand" Visibility="{Binding NavBarVisibility}" >
                 <Image  Name="purpleLogo"  Source="pack://SiteOfOrigin:,,,/Resources/Images/logo.png" Width="140" Height="28"  RenderOptions.BitmapScalingMode="HighQuality"></Image>
             </Grid>
             <Grid Grid.Column="1">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="260" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width ="*" />
                 </Grid.ColumnDefinitions>
-                <StackPanel  Orientation="Horizontal"  DockPanel.Dock="Left" Grid.Column="0">
-                    <Grid  Width="49"  Background="Transparent" >
+                <StackPanel Orientation="Horizontal" Grid.Column="0">
+                    <Grid Width="49"
+                          Cursor="Hand"
+                          ToolTip="展开 / 收起导航栏"
+                          cal:Message.Attach="[Event MouseLeftButtonDown] = [Action ToggleNavBar()]">
                         <Grid.Style>
                             <Style TargetType="Grid">
+                                <Setter Property="Background" Value="Transparent"/>
                                 <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True"></Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#f2edf3"/>
+                                    </Trigger>
                                 </Style.Triggers>
                             </Style>
                         </Grid.Style>
-                        <iconPacks:PackIconMaterial Kind="Menu"  Cursor="Hand"  Width="20" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#9c9fa6"></iconPacks:PackIconMaterial>
+                        <iconPacks:PackIconMaterial Kind="Menu" Width="20" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#9c9fa6"/>
                     </Grid>
-                    <Grid Width="40">
-                        <iconPacks:PackIconMaterial Kind="Magnify" Width="14" VerticalAlignment="Center"  Foreground="#9c9fa6" HorizontalAlignment="Center" ></iconPacks:PackIconMaterial>
+                    <Grid Width="36">
+                        <iconPacks:PackIconMaterial Kind="Magnify" Width="14" VerticalAlignment="Center" Foreground="#9c9fa6" HorizontalAlignment="Center"/>
                     </Grid>
-                    <Grid>
-                        <TextBox Width="180" BorderThickness="0" VerticalAlignment="Center" controls:TextBoxHelper.Watermark="Search projects" ></TextBox>
+                    <Grid VerticalAlignment="Center" Margin="0 0 12 0">
+                        <TextBox Width="200"
+                                 Height="32"
+                                 Style="{StaticResource textbox-primary}"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 VerticalContentAlignment="Center"
+                                 Text="{Binding MenuSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 controls:TextBoxHelper.Watermark="Search projects"
+                                 cal:Message.Attach="[Event KeyDown] = [Action SearchMenuOnEnter($eventArgs)]"/>
                     </Grid>
                 </StackPanel>
                 <DockPanel  Grid.Column="1">
-                    <Grid Width="54" DockPanel.Dock="Right"  Background="Transparent"  cal:Message.Attach="[Event MouseLeftButtonDown] = [Action PowerOff()]">
-                        <iconPacks:PackIconMaterial Kind="FormatLineSpacing" VerticalAlignment="Center" HorizontalAlignment="Center" Cursor="Hand"    Foreground="#9c9fa6"  Name="Spacing"  ></iconPacks:PackIconMaterial>
+                    <Grid Width="54" DockPanel.Dock="Right" Background="Transparent" Cursor="Hand" ToolTip="返回页面顶部" cal:Message.Attach="[Event MouseLeftButtonDown] = [Action ScrollToTop()]">
+                        <iconPacks:PackIconMaterial Kind="FormatLineSpacing" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#9c9fa6" Name="Spacing"/>
                     </Grid>
                     <Grid Width="54" DockPanel.Dock="Right"  Background="Transparent"  cal:Message.Attach="[Event MouseLeftButtonDown] = [Action PowerOff()]">
                         <iconPacks:PackIconMaterial Kind="Power" VerticalAlignment="Center" HorizontalAlignment="Center" Cursor="Hand"    Foreground="#9c9fa6"  Name="Power"  ></iconPacks:PackIconMaterial>
@@ -86,19 +101,18 @@
                 </DockPanel>
             </Grid>
         </Grid>
-        <ScrollViewer  Grid.Row="1" >
+        <ScrollViewer x:Name="MainScrollViewer" Grid.Row="1" commons:MouseWheelBubbleBehavior.Enable="True">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="260" />
+                    <ColumnDefinition Width="{Binding NavBarColumnWidth}" />
                     <ColumnDefinition Width ="*" />
                 </Grid.ColumnDefinitions>
-                <Grid Grid.Column="0">
+                <Grid Grid.Column="0" Visibility="{Binding NavBarVisibility}">
                     <ContentControl x:Name="NavBarItem"></ContentControl>
                 </Grid>
-                <Grid Grid.Row="1" Grid.Column="1"  Background="#f2edf3">
+                <Grid Grid.Column="1" Background="#f2edf3">
                     <ContentControl x:Name="MainWindow" ></ContentControl>
                 </Grid>
-
             </Grid>
         </ScrollViewer>
     </Grid>

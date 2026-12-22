@@ -1,0 +1,59 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.Error500PageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:cal="http://www.caliburnproject.org"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="960">
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#90caf9" Offset="0"/>
+                <GradientStop Color="#047edf" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="40">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0 0 0 28">
+                <TextBlock Text="500"
+                           FontSize="120"
+                           FontWeight="Bold"
+                           Foreground="White"
+                           VerticalAlignment="Center"
+                           Margin="0 0 36 0"/>
+
+                <Border Width="1.5" Background="#66FFFFFF" Margin="0 16 36 16"/>
+
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="SORRY!"
+                               FontSize="34"
+                               FontWeight="SemiBold"
+                               Foreground="White"
+                               Margin="0 0 0 8"/>
+                    <TextBlock Text="Internal server error!"
+                               FontSize="18"
+                               Foreground="#EEFFFFFF"/>
+                </StackPanel>
+            </StackPanel>
+
+            <Button Content="Back to home"
+                    Width="160"
+                    Height="42"
+                    HorizontalAlignment="Center"
+                    Cursor="Hand"
+                    Background="White"
+                    Foreground="#047edf"
+                    FontSize="14"
+                    FontWeight="SemiBold"
+                    BorderThickness="0"
+                    cal:Message.Attach="[Event Click] = [Action BackToHome()]"/>
+
+            <TextBlock Text="Copyright © 2026 MTS Tool Caliburn. All rights reserved."
+                       FontSize="12"
+                       Foreground="#CCFFFFFF"
+                       HorizontalAlignment="Center"
+                       Margin="0 44 0 0"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

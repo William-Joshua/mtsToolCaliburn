@@ -1,13 +1,11 @@
-﻿<UserControl x:Class="mtsToolCaliburn.Views.Components.NavigateBarView"
+<UserControl x:Class="mtsToolCaliburn.Views.Components.NavigateBarView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:controls="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
-             xmlns:i="clr-namespace:System.Windows.Interactivity;assembly=System.Windows.Interactivity"
              xmlns:cal="http://www.caliburnproject.org" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local ="clr-namespace:mtsToolCaliburn.Views.Components"
              mc:Ignorable="d" 
              d:DesignHeight="800" d:DesignWidth="260">
     <Grid>
@@ -28,7 +26,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <local:NavigateBarItemView />
+                        <ContentControl cal:View.Model="{Binding}" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
