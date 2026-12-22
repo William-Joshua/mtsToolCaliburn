@@ -125,7 +125,9 @@ namespace mtsToolCaliburn.Commons
             while (current != null && !ReferenceEquals(current, outer))
             {
                 string typeName = current.GetType().FullName;
-                if (typeName != null && typeName.StartsWith("LiveChartsCore.SkiaSharpView.WPF.CartesianChart"))
+                if (typeName != null && (typeName.StartsWith("LiveChartsCore.SkiaSharpView.WPF.CartesianChart")
+                    || typeName.StartsWith("LiveChartsCore.SkiaSharpView.WPF.GeoMap")
+                    || typeName.StartsWith("GMap.NET.WindowsPresentation.GMapControl")))
                 {
                     return true;
                 }
