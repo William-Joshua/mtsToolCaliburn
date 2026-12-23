@@ -1,6 +1,10 @@
 # mtsToolCaliburn
 
-基于 **WPF (.NET Framework 4.7.2)** + **Caliburn.Micro 5** + **MahApps.Metro 3** 的桌面后台管理组件库与工业级演示工作台，支持 **Purple（浅色紫）/ Industrial（深灰工业风）** 双主题实时切换，集成 **LiveCharts2**、**GMap.NET（高德地图）**、**AvalonEdit**、**Nodify**、**DataGridExtensions** 等开源免费（MIT/Apache）生态组件。
+基于 **WPF (.NET Framework 4.8)** + **Caliburn.Micro 5** + **MahApps.Metro 3** 的桌面后台管理组件库与工业级演示工作台，支持 **Purple（浅色紫）/ Industrial（深灰工业风）** 双主题实时切换，集成 **LiveCharts2**、**GMap.NET（高德地图）**、**AvalonEdit**、**Nodify**、**DataGridExtensions** 等开源免费（MIT/Apache）生态组件。
+
+> **分支说明**：
+> - `master`（默认推荐）：目标框架 **`.NET Framework 4.8`**，包含完整功能与 `Nodify 6.5.0` 无限画布节点流编排；
+> - `net462`（旧环境兼容分支）：目标框架 **`.NET Framework 4.6.2`**，启动自动启用 TLS 1.2，并将节点流编排替换为原生 WPF 贝塞尔画布（零 4.7.2+ 依赖），可直接 `git checkout net462` 切换使用。
 
 > 项目已完成 DI 依赖注入、`Repositories` 数据访问层、通用 DataTable 跨页/过滤/动态表头解耦、全套基础控件与工业组态演示。详细演进路线与剩余生产化任务请见 [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)。
 
@@ -10,7 +14,7 @@
 
 | 分类 | 包名 | 版本 | 协议 | 用途 |
 | :--- | :--- | :--- | :--- | :--- |
-| 目标框架 | .NET Framework | 4.7.2 | — | WPF 桌面客户端（C# 7.3） |
+| 目标框架 | .NET Framework | 4.8 | — | WPF 桌面客户端（C# 7.3；老旧环境可切换 `net462` 分支） |
 | MVVM 框架 | `Caliburn.Micro` / `Caliburn.Micro.Core` | 5.0.258 | MIT | 异步生命周期、约定式绑定、`SimpleContainer` DI |
 | UI 框架 | `MahApps.Metro` / `ControlzEx` | 3.0.0 / 7.0.4 | MIT | `MetroWindow`、主题引擎、Dialog、`NumericUpDown`、`ToggleSwitch` |
 | 图标库 | `MahApps.Metro.IconPacks` | 6.2.1 | MIT | 全 42 类矢量图标库与在线检索预览 |
@@ -118,7 +122,7 @@ mtsToolCaliburn/
 ### 环境要求
 - Windows 10 / 11
 - Visual Studio 2022（勾选「.NET 桌面开发」工作负载）
-- .NET Framework 4.7.2 Developer Pack
+- .NET Framework 4.8 Developer Pack（如需 4.6.2 兼容环境，请切换 `net462` 分支）
 
 ### 运行步骤
 1. 使用 Visual Studio 打开 `mtsToolCaliburn.sln`。
