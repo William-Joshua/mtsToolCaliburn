@@ -1,0 +1,152 @@
+{
+  "version": "1.0",
+  "components": [
+    {
+      "kind": "Tank",
+      "title": "冷却储罐",
+      "category": "流体设备",
+      "shapeLabel": "圆柱储罐",
+      "shapeTemplate": "Tank",
+      "iconKind": "StorageTank",
+      "accentHex": "#38bdf8",
+      "defaultValue": "78%",
+      "unit": "%",
+      "width": 116,
+      "height": 148,
+      "extraProperties": {
+        "协议": "ModbusTCP",
+        "点位": "HR40001"
+      }
+    },
+    {
+      "kind": "Pump",
+      "title": "循环水泵",
+      "category": "流体设备",
+      "shapeLabel": "圆形泵体",
+      "shapeTemplate": "Pump",
+      "iconKind": "Pump",
+      "accentHex": "#1bcfb4",
+      "defaultValue": "1450 rpm",
+      "unit": "rpm",
+      "width": 128,
+      "height": 126,
+      "extraProperties": {
+        "额定功率": "15 kW",
+        "点位": "DB1.DBD04"
+      }
+    },
+    {
+      "kind": "Valve",
+      "title": "电动调节阀",
+      "category": "流体设备",
+      "shapeLabel": "蝶形阀体",
+      "shapeTemplate": "Valve",
+      "iconKind": "Valve",
+      "accentHex": "#f59e0b",
+      "defaultValue": "65%",
+      "unit": "%",
+      "width": 142,
+      "height": 112,
+      "extraProperties": {
+        "控制模式": "PID 4-20mA",
+        "点位": "AO02"
+      }
+    },
+    {
+      "kind": "Sensor",
+      "title": "温度变送器",
+      "category": "监测仪表",
+      "shapeLabel": "六边形表盘",
+      "shapeTemplate": "Sensor",
+      "iconKind": "Thermometer",
+      "accentHex": "#fe7c96",
+      "defaultValue": "42.6 ℃",
+      "unit": "℃",
+      "width": 124,
+      "height": 128,
+      "extraProperties": {
+        "量程": "-20~150℃",
+        "点位": "AI08"
+      }
+    },
+    {
+      "kind": "PLC",
+      "title": "主控 PLC",
+      "category": "控制核心",
+      "shapeLabel": "切角机架",
+      "shapeTemplate": "PLC",
+      "iconKind": "Chip",
+      "accentHex": "#b66dff",
+      "defaultValue": "16/16 CH",
+      "unit": "CH",
+      "width": 158,
+      "height": 104,
+      "extraProperties": {
+        "型号": "S7-1500",
+        "IP": "10.10.2.101"
+      }
+    },
+    {
+      "kind": "Alarm",
+      "title": "声光报警灯",
+      "category": "安全告警",
+      "shapeLabel": "拱形灯罩",
+      "shapeTemplate": "Alarm",
+      "iconKind": "AlarmLightOutline",
+      "accentHex": "#ef4444",
+      "defaultValue": "待命",
+      "unit": "",
+      "width": 114,
+      "height": 122,
+      "extraProperties": {
+        "联动": "急停回路"
+      }
+    },
+    {
+      "kind": "Boiler",
+      "title": "蒸汽锅炉",
+      "category": "JSON 扩展",
+      "shapeLabel": "JSON 自定义梯形",
+      "shapeTemplate": "CustomPath",
+      "pathData": "M 22,0 L 98,0 L 120,28 L 120,86 L 0,86 L 0,28 Z",
+      "iconKind": "Fire",
+      "accentHex": "#f97316",
+      "defaultValue": "1.6 MPa",
+      "unit": "MPa",
+      "width": 134,
+      "height": 118,
+      "extraProperties": {
+        "来源": "纯 JSON PathData",
+        "压力上限": "2.0 MPa"
+      }
+    },
+    {
+      "kind": "Transformer",
+      "title": "配电变压器",
+      "category": "JSON 扩展",
+      "shapeLabel": "JSON 自定义菱形",
+      "shapeTemplate": "CustomPath",
+      "pathData": "M 60,0 L 120,46 L 60,92 L 0,46 Z",
+      "iconKind": "FlashOutline",
+      "accentHex": "#eab308",
+      "defaultValue": "10.5 kV",
+      "unit": "kV",
+      "width": 136,
+      "height": 120,
+      "extraProperties": {
+        "来源": "纯 JSON PathData",
+        "容量": "1250 kVA"
+      }
+    }
+  ],
+  "defaultLayout": [
+    { "kind": "Tank", "x": 32, "y": 40 },
+    { "kind": "Pump", "x": 192, "y": 56 },
+    { "kind": "Valve", "x": 368, "y": 64 },
+    { "kind": "Boiler", "x": 544, "y": 56 },
+    { "kind": "PLC", "x": 32, "y": 248 },
+    { "kind": "Sensor", "x": 224, "y": 232 },
+    { "kind": "Alarm", "x": 384, "y": 232 },
+    { "kind": "Transformer", "x": 544, "y": 232 }
+  ]
+}

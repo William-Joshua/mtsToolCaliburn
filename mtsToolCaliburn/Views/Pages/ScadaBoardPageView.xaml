@@ -1,0 +1,483 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.ScadaBoardPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:cal="http://www.caliburnproject.org"
+             xmlns:drawing="clr-namespace:mtsToolCaliburn.Commons.Drawing"
+             mc:Ignorable="d"
+             d:DesignHeight="760" d:DesignWidth="1120">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- 16px 点阵网格画布背景 -->
+        <DrawingBrush x:Key="ScadaGridBrush" TileMode="Tile" Viewport="0,0,16,16" ViewportUnits="Absolute">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="Transparent">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16"/>
+                    </GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#227c93a8" Thickness="0.6"/>
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+
+        <!-- 1. 圆柱储罐外形模板 (Tank) -->
+        <DataTemplate x:Key="TankShapeTemplate">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <!-- 胶囊圆柱罐体 -->
+                <Border Grid.Row="0" Margin="10 2 10 4"
+                        CornerRadius="28"
+                        Background="{DynamicResource ThemeCardBg}"
+                        BorderBrush="{Binding AccentHex}"
+                        BorderThickness="2">
+                    <Grid ClipToBounds="True">
+                        <!-- 模拟液位填充 -->
+                        <Border VerticalAlignment="Bottom" Height="62" Margin="3"
+                                CornerRadius="4 4 22 22"
+                                Background="{Binding AccentHex}" Opacity="0.28"/>
+                        <!-- 刻度线 -->
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="8 0 0 0" Opacity="0.55">
+                            <Border Width="10" Height="1.5" Background="{Binding AccentHex}" Margin="0 6"/>
+                            <Border Width="14" Height="1.5" Background="{Binding AccentHex}" Margin="0 6"/>
+                            <Border Width="10" Height="1.5" Background="{Binding AccentHex}" Margin="0 6"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Ellipse Width="7" Height="7" Fill="{Binding StatusDotColor}" HorizontalAlignment="Center" Margin="0 0 0 4"/>
+                            <TextBlock Text="{Binding ValueText}" FontFamily="Consolas" FontSize="14" FontWeight="Bold"
+                                       Foreground="{Binding AccentHex}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <TextBlock Grid.Row="1" Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource ThemeTextPrimary}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </DataTemplate>
+
+        <!-- 2. 圆形离心水泵外形模板 (Pump) -->
+        <DataTemplate x:Key="PumpShapeTemplate">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" Width="108" Height="96">
+                    <!-- 顶部出水管口 -->
+                    <Border Width="34" Height="18" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0 10 4 0"
+                            Background="{DynamicResource ThemeCardBg}" BorderBrush="{Binding AccentHex}" BorderThickness="2" CornerRadius="2"/>
+                    <!-- 底部梯形泵座 -->
+                    <Polygon Points="22,92 34,74 74,74 86,92" Fill="{DynamicResource ThemeSurfaceBg}"
+                             Stroke="{Binding AccentHex}" StrokeThickness="1.5"/>
+                    <!-- 圆形涡壳主体 -->
+                    <Ellipse Width="78" Height="78" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0 6 0 0"
+                             Fill="{DynamicResource ThemeCardBg}" Stroke="{Binding AccentHex}" StrokeThickness="2.2"/>
+                    <StackPanel VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 20 0 0">
+                        <iconPacks:PackIconMaterial Kind="Fan" Width="22" Height="22" Foreground="{Binding AccentHex}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding ValueText}" FontFamily="Consolas" FontSize="11" FontWeight="Bold"
+                                   Foreground="{DynamicResource ThemeTextPrimary}" HorizontalAlignment="Center" Margin="0 2 0 0"/>
+                        <Ellipse Width="6" Height="6" Fill="{Binding StatusDotColor}" HorizontalAlignment="Center" Margin="0 2 0 0"/>
+                    </StackPanel>
+                </Grid>
+                <TextBlock Grid.Row="1" Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource ThemeTextPrimary}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </DataTemplate>
+
+        <!-- 3. 蝶形电动阀门外形模板 (Valve) -->
+        <DataTemplate x:Key="ValveShapeTemplate">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Width="126" Height="84" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <!-- 顶部电动执行器帽 -->
+                    <Border Width="44" Height="20" CornerRadius="10 10 2 2" VerticalAlignment="Top" HorizontalAlignment="Center"
+                            Background="{Binding AccentHex}" Opacity="0.88">
+                        <TextBlock Text="{Binding ValueText}" FontFamily="Consolas" FontSize="10.5" FontWeight="Bold"
+                                   Foreground="#ffffff" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Border>
+                    <!-- 阀杆 -->
+                    <Rectangle Width="4" Height="20" Fill="{Binding AccentHex}" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 20 0 0"/>
+                    <!-- 蝴蝶领结双三角阀体 -->
+                    <Path Data="M 12,34 L 63,56 L 114,34 L 114,78 L 63,56 L 12,78 Z"
+                          Fill="{DynamicResource ThemeCardBg}"
+                          Stroke="{Binding AccentHex}"
+                          StrokeThickness="2"
+                          StrokeLineJoin="Round"/>
+                    <!-- 中心阀芯状态点 -->
+                    <Ellipse Width="12" Height="12" Fill="{Binding StatusDotColor}"
+                             Stroke="{DynamicResource ThemeCardBg}" StrokeThickness="2"
+                             HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0 50 0 0"/>
+                </Grid>
+                <TextBlock Grid.Row="1" Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource ThemeTextPrimary}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </DataTemplate>
+
+        <!-- 4. 六边形温度传感器外形模板 (Sensor) -->
+        <DataTemplate x:Key="SensorShapeTemplate">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Width="106" Height="100" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <!-- 底部金属探针 -->
+                    <Rectangle Width="6" Height="16" Fill="{Binding AccentHex}" VerticalAlignment="Bottom" HorizontalAlignment="Center" RadiusX="2" RadiusY="2"/>
+                    <!-- 正六边形表壳 -->
+                    <Polygon Points="53,4 97,24 97,64 53,84 9,64 9,24"
+                             Fill="{DynamicResource ThemeCardBg}"
+                             Stroke="{Binding AccentHex}"
+                             StrokeThickness="2.2"
+                             StrokeLineJoin="Round"/>
+                    <StackPanel VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 20 0 0">
+                        <iconPacks:PackIconMaterial Kind="Thermometer" Width="17" Height="17" Foreground="{Binding AccentHex}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding ValueText}" FontFamily="Consolas" FontSize="12.5" FontWeight="Bold"
+                                   Foreground="{Binding AccentHex}" HorizontalAlignment="Center" Margin="0 2 0 0"/>
+                        <Ellipse Width="6" Height="6" Fill="{Binding StatusDotColor}" HorizontalAlignment="Center" Margin="0 2 0 0"/>
+                    </StackPanel>
+                </Grid>
+                <TextBlock Grid.Row="1" Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource ThemeTextPrimary}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </DataTemplate>
+
+        <!-- 5. 切角机架 PLC 控制器外形模板 (PLC) -->
+        <DataTemplate x:Key="PlcShapeTemplate">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Margin="4 2 4 4">
+                    <!-- 工业切角外壳 -->
+                    <Path Data="M 10,0 L 140,0 L 150,10 L 150,74 L 140,84 L 10,84 L 0,74 L 0,10 Z"
+                          Stretch="Fill"
+                          Fill="{DynamicResource ThemeCardBg}"
+                          Stroke="{Binding AccentHex}"
+                          StrokeThickness="2"/>
+                    <Grid Margin="12 8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DockPanel Grid.Row="0">
+                            <TextBlock Text="PLC-CPU" FontFamily="Consolas" FontSize="10" FontWeight="Bold" Foreground="{Binding AccentHex}"/>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Ellipse Width="6" Height="6" Fill="{Binding StatusDotColor}" Margin="0 0 3 0"/>
+                                <Ellipse Width="6" Height="6" Fill="#38bdf8" Margin="0 0 3 0"/>
+                                <Ellipse Width="6" Height="6" Fill="#f59e0b"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Grid.Row="1" Text="{Binding ValueText}" FontFamily="Consolas" FontSize="13.5" FontWeight="Bold"
+                                   Foreground="{DynamicResource ThemeTextPrimary}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        <!-- 底部接线端子排示意 -->
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Border Width="10" Height="4" Background="{Binding AccentHex}" Opacity="0.6" Margin="2 0"/>
+                            <Border Width="10" Height="4" Background="{Binding AccentHex}" Opacity="0.6" Margin="2 0"/>
+                            <Border Width="10" Height="4" Background="{Binding AccentHex}" Opacity="0.6" Margin="2 0"/>
+                            <Border Width="10" Height="4" Background="{Binding AccentHex}" Opacity="0.6" Margin="2 0"/>
+                            <Border Width="10" Height="4" Background="{Binding AccentHex}" Opacity="0.6" Margin="2 0"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+                <TextBlock Grid.Row="1" Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource ThemeTextPrimary}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </DataTemplate>
+
+        <!-- 6. 拱形声光报警灯外形模板 (Alarm) -->
+        <DataTemplate x:Key="AlarmShapeTemplate">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Width="96" Height="94" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <!-- 拱形警示灯罩 -->
+                    <Border Width="64" Height="66" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0 4 0 0"
+                            CornerRadius="32 32 4 4"
+                            Background="{DynamicResource ThemeCardBg}"
+                            BorderBrush="{Binding AccentHex}"
+                            BorderThickness="2.2">
+                        <Grid>
+                            <Border CornerRadius="30 30 2 2" Background="{Binding AccentHex}" Opacity="0.22"/>
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <iconPacks:PackIconMaterial Kind="AlarmLightOutline" Width="22" Height="22" Foreground="{Binding AccentHex}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="{Binding ValueText}" FontSize="10.5" FontWeight="Bold"
+                                           Foreground="{Binding AccentHex}" HorizontalAlignment="Center" Margin="0 2 0 0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <!-- 底部金属基座 -->
+                    <Border Width="82" Height="16" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0 0 0 8"
+                            CornerRadius="3" Background="{DynamicResource ThemeSurfaceBg}"
+                            BorderBrush="{Binding AccentHex}" BorderThickness="1.8">
+                        <Ellipse Width="6" Height="6" Fill="{Binding StatusDotColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </Grid>
+                <TextBlock Grid.Row="1" Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource ThemeTextPrimary}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </DataTemplate>
+        <!-- 7. JSON 自定义 PathData 异形外框通用模板 (CustomPath) -->
+        <DataTemplate x:Key="CustomPathShapeTemplate">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Margin="4 2 4 4">
+                    <Path Data="{Binding PathData}"
+                          Stretch="Fill"
+                          Fill="{DynamicResource ThemeCardBg}"
+                          Stroke="{Binding AccentHex}"
+                          StrokeThickness="2"
+                          StrokeLineJoin="Round"/>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="10 6">
+                        <iconPacks:PackIconMaterial Kind="{Binding IconKind}" Width="18" Height="18"
+                                                    Foreground="{Binding AccentHex}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding ValueText}" FontFamily="Consolas" FontSize="12.5" FontWeight="Bold"
+                                   Foreground="{Binding AccentHex}" HorizontalAlignment="Center" Margin="0 3 0 0"/>
+                        <Ellipse Width="6" Height="6" Fill="{Binding StatusDotColor}" HorizontalAlignment="Center" Margin="0 3 0 0"/>
+                    </StackPanel>
+                </Grid>
+                <TextBlock Grid.Row="1" Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource ThemeTextPrimary}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Border Style="{StaticResource container}">
+        <Grid Margin="14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="580"/>
+            </Grid.RowDefinitions>
+
+            <!-- 标题与操作栏 -->
+            <DockPanel Grid.Row="0" Margin="0 0 0 12">
+                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Label Style="{StaticResource card-title}" Content="SCADA Board · JSON 驱动异形工业组态画布" Padding="0"/>
+                    <Label Style="{StaticResource card-description}" Content="元件库自动从 Resources/scadaPalette.json 加载，支持内置工业外形与纯 JSON PathData 扩展" Padding="0 3 0 0"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <CheckBox Content="16px 网格吸附" IsChecked="{Binding SnapToGrid}" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0 0 12 0" VerticalAlignment="Center" Cursor="Hand"/>
+                    <Button Style="{StaticResource btn-outline-info}" Content="重载 JSON 元件库" Height="32" Padding="12 0" Margin="0 0 6 0"
+                            cal:Message.Attach="[Event Click] = [Action ReloadPaletteFromJson()]"/>
+                    <Button Style="{StaticResource btn-outline-primary}" Content="导出 JSON" Height="32" Padding="12 0" Margin="0 0 6 0"
+                            cal:Message.Attach="[Event Click] = [Action CopyLayoutJson()]"/>
+                    <Button Style="{StaticResource btn-gradient-primary}" Content="导出 PNG" Height="32" Padding="14 0" Margin="0 0 6 0"
+                            cal:Message.Attach="[Event Click] = [Action ExportPng()]"/>
+                    <Button Style="{StaticResource btn-outline-secondary}" Content="重置画面" Height="32" Padding="12 0"
+                            cal:Message.Attach="[Event Click] = [Action ResetBoard()]"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- 主工作区：左侧元件库 | 中间网格组态画布 | 右侧属性面板 -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="184"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="224"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左侧：工业 SCADA 元件库 -->
+                <Border Grid.Column="0"
+                        Background="{DynamicResource ThemeSurfaceBg}"
+                        BorderBrush="{DynamicResource ThemeCardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="8">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top"
+                                   Text="工业元件库（拖入或单击）"
+                                   Foreground="{DynamicResource ThemeTextSecondary}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="4 2 0 8"/>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding PaletteItems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource ThemeCardBg}"
+                                                BorderBrush="{DynamicResource ThemeCardBorder}"
+                                                BorderThickness="1"
+                                                CornerRadius="4"
+                                                Padding="8 7"
+                                                Margin="0 0 0 8"
+                                                Cursor="Hand"
+                                                drawing:ScadaCanvasBehavior.EnablePaletteDrag="True"
+                                                cal:Message.Attach="[Event MouseLeftButtonUp] = [Action QuickAddFromPalette($dataContext)]">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="30" Height="30" CornerRadius="15" Background="{Binding AccentHex}" Opacity="0.9" Margin="0 0 8 0">
+                                                    <iconPacks:PackIconMaterial Kind="{Binding IconKind}" Width="16" Height="16" Foreground="#ffffff"
+                                                                                VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                </Border>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}"/>
+                                                    <TextBlock Text="{Binding ShapeLabel}" FontSize="10.5" Foreground="{DynamicResource ThemeTextMuted}"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <!-- 中间：网格组态画布 -->
+                <Border Grid.Column="2"
+                        BorderBrush="{DynamicResource ThemeCardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        ClipToBounds="True">
+                    <Grid x:Name="BoardSurface"
+                          Background="{DynamicResource ThemeWindowBg}"
+                          drawing:ScadaCanvasBehavior.DropHost="{Binding}">
+                        <Rectangle Fill="{StaticResource ScadaGridBrush}" IsHitTestVisible="False"/>
+
+                        <ItemsControl ItemsSource="{Binding CanvasWidgets}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="Canvas.Left" Value="{Binding X, Mode=TwoWay}"/>
+                                    <Setter Property="Canvas.Top" Value="{Binding Y, Mode=TwoWay}"/>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Thumb Cursor="SizeAll"
+                                           Width="{Binding Width}"
+                                           Height="{Binding Height}"
+                                           drawing:ScadaCanvasBehavior.ThumbDragHost="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="SelectionFrame"
+                                                        Background="Transparent"
+                                                        BorderBrush="Transparent"
+                                                        BorderThickness="1.5"
+                                                        CornerRadius="6"
+                                                        Padding="2">
+                                                    <ContentControl Content="{Binding}">
+                                                        <ContentControl.Style>
+                                                            <Style TargetType="ContentControl">
+                                                                <Setter Property="ContentTemplate" Value="{StaticResource CustomPathShapeTemplate}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding ShapeTemplate}" Value="Tank">
+                                                                        <Setter Property="ContentTemplate" Value="{StaticResource TankShapeTemplate}"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding ShapeTemplate}" Value="Pump">
+                                                                        <Setter Property="ContentTemplate" Value="{StaticResource PumpShapeTemplate}"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding ShapeTemplate}" Value="Valve">
+                                                                        <Setter Property="ContentTemplate" Value="{StaticResource ValveShapeTemplate}"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding ShapeTemplate}" Value="Sensor">
+                                                                        <Setter Property="ContentTemplate" Value="{StaticResource SensorShapeTemplate}"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding ShapeTemplate}" Value="PLC">
+                                                                        <Setter Property="ContentTemplate" Value="{StaticResource PlcShapeTemplate}"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding ShapeTemplate}" Value="Alarm">
+                                                                        <Setter Property="ContentTemplate" Value="{StaticResource AlarmShapeTemplate}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </ContentControl.Style>
+                                                    </ContentControl>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter TargetName="SelectionFrame" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                                                        <Setter TargetName="SelectionFrame" Property="Background" Value="#14b66dff"/>
+                                                    </DataTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </Border>
+
+                <!-- 右侧：选中元件属性面板 -->
+                <Border Grid.Column="4"
+                        Background="{DynamicResource ThemeSurfaceBg}"
+                        BorderBrush="{DynamicResource ThemeCardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="元件属性检视器" Foreground="{DynamicResource ThemeTextPrimary}" FontSize="13.5" FontWeight="SemiBold" Margin="0 0 0 10"/>
+
+                        <StackPanel Visibility="{Binding HasSelectedWidget, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="元件编号 (ID)" Foreground="{DynamicResource ThemeTextMuted}" FontSize="11.5"/>
+                            <TextBox Style="{StaticResource textbox-primary-readonly}" Text="{Binding SelectedWidget.Id}" Margin="0 2 0 8"/>
+
+                            <TextBlock Text="显示名称" Foreground="{DynamicResource ThemeTextMuted}" FontSize="11.5"/>
+                            <TextBox Style="{StaticResource textbox-primary}" Text="{Binding SelectedWidget.Title, UpdateSourceTrigger=PropertyChanged}" Margin="0 2 0 8"/>
+
+                            <TextBlock Text="实时示数 / 状态文本" Foreground="{DynamicResource ThemeTextMuted}" FontSize="11.5"/>
+                            <TextBox Style="{StaticResource textbox-primary}" Text="{Binding SelectedWidget.ValueText, UpdateSourceTrigger=PropertyChanged}" Margin="0 2 0 10"/>
+
+                            <ToggleButton Style="{StaticResource toggle-switch-success}"
+                                          Content="设备运行状态 (RUN / STOP)"
+                                          IsChecked="{Binding SelectedWidget.IsRunning}"
+                                          Margin="2 0 0 12"/>
+
+                            <Grid Margin="0 0 0 12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="X 坐标" Foreground="{DynamicResource ThemeTextMuted}" FontSize="11"/>
+                                    <TextBox Style="{StaticResource textbox-numeric}" Text="{Binding SelectedWidget.X, StringFormat=0}" Height="32"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Y 坐标" Foreground="{DynamicResource ThemeTextMuted}" FontSize="11"/>
+                                    <TextBox Style="{StaticResource textbox-numeric}" Text="{Binding SelectedWidget.Y, StringFormat=0}" Height="32"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="JSON 扩展属性 (ExtraProperties)" Foreground="{DynamicResource ThemeTextMuted}" FontSize="11" Margin="0 0 0 4"/>
+                            <ItemsControl ItemsSource="{Binding SelectedWidget.ExtraProperties}" Margin="0 0 0 10">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="2 2">
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Key, StringFormat={}{0}：}" FontSize="11.5" Foreground="{DynamicResource ThemeTextMuted}"/>
+                                            <TextBlock Text="{Binding Value}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" HorizontalAlignment="Right"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Button Style="{StaticResource btn-outline-danger}" Content="删除选中元件" Height="32"
+                                    cal:Message.Attach="[Event Click] = [Action DeleteSelectedWidget()]"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

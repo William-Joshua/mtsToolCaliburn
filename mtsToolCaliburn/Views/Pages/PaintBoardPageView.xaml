@@ -1,0 +1,155 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.PaintBoardPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:cal="http://www.caliburnproject.org"
+             xmlns:drawing="clr-namespace:mtsToolCaliburn.Commons.Drawing"
+             mc:Ignorable="d"
+             d:DesignHeight="760" d:DesignWidth="1120">
+    <Border Style="{StaticResource container}">
+        <Grid Margin="14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="540"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 标题与文件操作 -->
+            <DockPanel Grid.Row="0" Margin="0 0 0 10">
+                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Label Style="{StaticResource card-title}" Content="Paint Board · 仿附件画图板 (MS Paint)" Padding="0"/>
+                    <TextBlock Text="{Binding ActiveToolLabel, StringFormat=当前工具：{0}  ·  支持自由画笔、几何图形、底图标注、撤销重做与 PNG 导出}"
+                               Foreground="{DynamicResource ThemeAccentBrush}"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Margin="0 3 0 0"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Style="{StaticResource btn-outline-secondary}" Content="撤销" Height="30" Padding="12 0" Margin="0 0 6 0"
+                            cal:Message.Attach="[Event Click] = [Action UndoAction()]"/>
+                    <Button Style="{StaticResource btn-outline-secondary}" Content="重做" Height="30" Padding="12 0" Margin="0 0 10 0"
+                            cal:Message.Attach="[Event Click] = [Action RedoAction()]"/>
+                    <Button Style="{StaticResource btn-outline-info}" Content="打开底图" Height="30" Padding="12 0" Margin="0 0 6 0"
+                            cal:Message.Attach="[Event Click] = [Action OpenBackgroundImage()]"/>
+                    <Button Style="{StaticResource btn-gradient-primary}" Content="保存 PNG" Height="30" Padding="14 0" Margin="0 0 6 0"
+                            cal:Message.Attach="[Event Click] = [Action SaveAsPng()]"/>
+                    <Button Style="{StaticResource btn-outline-danger}" Content="清空画布" Height="30" Padding="12 0"
+                            cal:Message.Attach="[Event Click] = [Action ClearBoard()]"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- 仿 MS Paint Ribbon 工具栏（工具 + 图形 + 粗细/填充 + 12 色板） -->
+            <Border Grid.Row="1"
+                    Background="{DynamicResource ThemeSurfaceBg}"
+                    BorderBrush="{DynamicResource ThemeCardBorder}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="10 8"
+                    Margin="0 0 0 10">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- 绘图工具组 -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0 0 14 4">
+                        <Button Style="{StaticResource btn-outline-primary}" Content="画笔" Height="28" Padding="10 0" FontSize="12" Margin="0 0 4 0"
+                                cal:Message.Attach="[Event Click] = [Action UsePen()]"/>
+                        <Button Style="{StaticResource btn-outline-warning}" Content="荧光笔" Height="28" Padding="10 0" FontSize="12" Margin="0 0 4 0"
+                                cal:Message.Attach="[Event Click] = [Action UseHighlighter()]"/>
+                        <Button Style="{StaticResource btn-outline-danger}" Content="橡皮擦" Height="28" Padding="10 0" FontSize="12" Margin="0 0 4 0"
+                                cal:Message.Attach="[Event Click] = [Action UseEraser()]"/>
+                        <Button Style="{StaticResource btn-outline-secondary}" Content="套索" Height="28" Padding="10 0" FontSize="12"
+                                cal:Message.Attach="[Event Click] = [Action UseSelect()]"/>
+                    </StackPanel>
+
+                    <!-- 几何图形组 -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0 0 14 4">
+                        <TextBlock Text="形状：" Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12" VerticalAlignment="Center" Margin="0 0 6 0"/>
+                        <Button Style="{StaticResource btn-outline-info}" Content="直线" Height="28" Padding="10 0" FontSize="12" Margin="0 0 4 0"
+                                cal:Message.Attach="[Event Click] = [Action UseLine()]"/>
+                        <Button Style="{StaticResource btn-outline-info}" Content="箭头" Height="28" Padding="10 0" FontSize="12" Margin="0 0 4 0"
+                                cal:Message.Attach="[Event Click] = [Action UseArrow()]"/>
+                        <Button Style="{StaticResource btn-outline-info}" Content="矩形" Height="28" Padding="10 0" FontSize="12" Margin="0 0 4 0"
+                                cal:Message.Attach="[Event Click] = [Action UseRectangle()]"/>
+                        <Button Style="{StaticResource btn-outline-info}" Content="椭圆" Height="28" Padding="10 0" FontSize="12"
+                                cal:Message.Attach="[Event Click] = [Action UseEllipse()]"/>
+                    </StackPanel>
+
+                    <!-- 粗细与填充 -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0 0 14 4">
+                        <TextBlock Text="粗细：" Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12" VerticalAlignment="Center" Margin="0 0 4 0"/>
+                        <Slider Minimum="1" Maximum="16" Value="{Binding StrokeThickness}" Width="76" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding StrokeThickness, StringFormat={}{0:0}px}" Foreground="{DynamicResource ThemeTextMuted}" FontFamily="Consolas" FontSize="11.5" Width="32" VerticalAlignment="Center" Margin="4 0 8 0"/>
+                        <CheckBox Content="填充" IsChecked="{Binding FillShapes}" Foreground="{DynamicResource ThemeTextSecondary}" VerticalAlignment="Center" Margin="0 0 10 0" Cursor="Hand"/>
+                        <CheckBox Content="黑板" IsChecked="{Binding IsDarkPaper}" Foreground="{DynamicResource ThemeTextSecondary}" VerticalAlignment="Center" Cursor="Hand"/>
+                    </StackPanel>
+
+                    <!-- 当前色块 + 12 色调色板 -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0 0 0 4">
+                        <Border Width="24" Height="24" CornerRadius="4"
+                                Background="{Binding StrokeColorHex}"
+                                BorderBrush="{DynamicResource ThemeCardBorder}" BorderThickness="1.5"
+                                Margin="0 0 8 0" ToolTip="当前画笔颜色"/>
+                        <ItemsControl ItemsSource="{Binding ColorSwatches}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Width="20" Height="20"
+                                            Margin="0 0 4 0"
+                                            Background="{Binding Hex}"
+                                            BorderBrush="#64748b"
+                                            BorderThickness="1"
+                                            Cursor="Hand"
+                                            ToolTip="{Binding Name}"
+                                            cal:Message.Attach="[Event Click] = [Action PickSwatch($dataContext)]"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </WrapPanel>
+            </Border>
+
+            <!-- 纯净画纸区域 -->
+            <Border Grid.Row="2"
+                    BorderBrush="{DynamicResource ThemeCardBorder}"
+                    BorderThickness="1.5"
+                    CornerRadius="4"
+                    ClipToBounds="True">
+                <drawing:PaintBoardControl x:Name="PaintCanvas"
+                                           Background="{Binding PaperBgHex}"
+                                           ToolMode="{Binding ActiveTool}"
+                                           StrokeColorHex="{Binding StrokeColorHex}"
+                                           StrokeThickness="{Binding StrokeThickness}"
+                                           FillShapes="{Binding FillShapes}"
+                                           CursorPositionText="{Binding CursorPositionText, Mode=TwoWay}"
+                                           ActionHistoryCount="{Binding ActionHistoryCount, Mode=TwoWay}"/>
+            </Border>
+
+            <!-- 底部 MS Paint 状态栏 -->
+            <Border Grid.Row="3"
+                    Background="{DynamicResource ThemeSurfaceBg}"
+                    BorderBrush="{DynamicResource ThemeCardBorder}"
+                    BorderThickness="1"
+                    CornerRadius="3"
+                    Padding="12 6"
+                    Margin="0 10 0 0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left"
+                               Text="{Binding CursorPositionText}"
+                               Foreground="{DynamicResource ThemeTextSecondary}"
+                               FontFamily="Consolas"
+                               FontSize="11.5"/>
+                    <TextBlock DockPanel.Dock="Right"
+                               Text="{Binding ActionHistoryCount, StringFormat=可撤销步数：{0}}"
+                               Foreground="{DynamicResource ThemeTextMuted}"
+                               FontSize="11.5"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

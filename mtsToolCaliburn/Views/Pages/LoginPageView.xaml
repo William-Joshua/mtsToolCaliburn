@@ -1,90 +1,99 @@
-﻿<UserControl x:Class="mtsToolCaliburn.Views.Pages.LoginPageView"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-         xmlns:controls="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
-         xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
-         xmlns:cal="http://www.caliburnproject.org" >
-    <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
-        <Border Style="{StaticResource container}">
-            <Grid>
-                <StackPanel Margin="48">
-                    <Grid Height="33" Margin="0 0 0 32">
-                        <Image  Name="purpleLogo"  HorizontalAlignment="Left" Source="pack://SiteOfOrigin:,,,/Resources/Images/logo.png" Width="140" Height="28"  RenderOptions.BitmapScalingMode="HighQuality"></Image>
-                    </Grid>
-                    <Grid Height="21" Margin="0 0 0 8">
-                        <TextBlock  HorizontalAlignment="Left" Text="Hello! let's get started" FontFamily="ubuntu-medium" FontSize="16px" FontWeight="DemiBold"></TextBlock>
-                    </Grid>
-                    <Grid Height="21" Margin="0 0 0 8">
-                        <TextBlock  HorizontalAlignment="Left" Text="Sign in to continue." FontFamily="ubuntu-light" FontSize="15px" FontWeight="Light"></TextBlock>
-                    </Grid>
-                    <Grid Width="288" Height="354" HorizontalAlignment="Left">
-                        <StackPanel>
-                            <Border BorderThickness="1" BorderBrush="#ebedf2" Margin="0 0 0 24">
-                                <Grid Height="50">
-                                    <TextBox Width="224"  Height="19" VerticalAlignment="Center" BorderThickness="0"
-                                        controls:TextBoxHelper.Watermark="UserName">
-                                    </TextBox>
-                                </Grid>
-                            </Border>
-                            <Border BorderThickness="1" BorderBrush="#ebedf2"  Margin="0 0 0 24">
-                                <Grid Height="50">
-                                    <PasswordBox Width="224"  Height="19" VerticalAlignment="Center" BorderThickness="0"
-                                              controls:TextBoxHelper.Watermark="PassWord">
-                                    </PasswordBox>
-                                </Grid>
-                            </Border>
-                            <Border  Margin="0 16 0 0"  Height="50" CornerRadius="5" BorderThickness="1">
-                                <Border.Background>
-                                    <LinearGradientBrush>
-                                        <GradientStop Color="#da8cff" Offset="0"></GradientStop>
-                                        <GradientStop Color="#9a55ff" Offset="1"></GradientStop>
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                                <Border.Style>
-                                    <Style>
-                                        <Setter Property="Border.Opacity" Value="1"/>
-                                        <Style.Triggers>
-                                            <Trigger Property="Border.IsMouseOver" Value="True">
-                                                <Setter Property="Border.Opacity" Value="0.8" />
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                                <Grid  >
-                                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="SIGN IN" Foreground="#ffffff"  FontFamily="ubuntu-bold" FontSize="14px" FontWeight="DemiBold"></TextBlock>
-                                </Grid>
-                            </Border>
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.LoginPageView"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:controls="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:cal="http://www.caliburnproject.org">
+    <Grid VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20">
+        <StackPanel>
+            <!-- 顶部演示模式切换条 -->
+            <Border Background="{DynamicResource ThemeCardBg}"
+                    BorderBrush="{DynamicResource ThemeCardBorder}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="14 10"
+                    Margin="0 0 0 16"
+                    Width="386">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right"
+                            Style="{StaticResource btn-outline-primary}"
+                            Content="{Binding DemoModeButtonText}"
+                            Height="30"
+                            Padding="12 0"
+                            FontSize="11.5"
+                            Cursor="Hand"
+                            cal:Message.Attach="[Event Click] = [Action ToggleRealLoginDemo()]"/>
+                    <TextBlock Text="{Binding DemoModeHintText}"
+                               Foreground="{DynamicResource ThemeTextSecondary}"
+                               FontSize="11.5"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               Margin="0 0 10 0"/>
+                </DockPanel>
+            </Border>
 
+            <!-- 登录主卡片 -->
+            <Border Style="{StaticResource container}" Width="386">
+                <StackPanel Margin="48 40">
+                    <Grid Height="33" Margin="0 0 0 28">
+                        <Image Name="purpleLogo" HorizontalAlignment="Left" Source="pack://SiteOfOrigin:,,,/Resources/Images/logo.png" Width="140" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Grid>
+                    <Grid Height="22" Margin="0 0 0 6">
+                        <TextBlock HorizontalAlignment="Left" Text="Hello! let's get started" Foreground="{DynamicResource ThemeTextPrimary}" FontFamily="ubuntu-medium" FontSize="16px" FontWeight="DemiBold"/>
+                    </Grid>
+                    <Grid Height="21" Margin="0 0 0 18">
+                        <TextBlock HorizontalAlignment="Left" Text="Sign in to continue." Foreground="{DynamicResource ThemeTextSecondary}" FontFamily="ubuntu-light" FontSize="14px" FontWeight="Light"/>
+                    </Grid>
 
-                            <Grid Margin="0 8" Height="46">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="144"></ColumnDefinition>
-                                    <ColumnDefinition Width="*"></ColumnDefinition>
-                                </Grid.ColumnDefinitions>
-                                <Grid Grid.Column="0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"></ColumnDefinition>
-                                        <ColumnDefinition Width="116"></ColumnDefinition>
-                                    </Grid.ColumnDefinitions>
-                                    <iconPacks:PackIconMaterial  Grid.Column="0" Kind='{Binding LoginKeepSigned}' Background="Transparent" Foreground="#da8cff" VerticalAlignment="Center" cal:Message.Attach="[Event MouseLeftButtonDown] = [Action KeepAccoutSigned()]"></iconPacks:PackIconMaterial>
-                                    <TextBlock VerticalAlignment="Center" Grid.Column="1" Text="Keep me signed in" FontFamily="ubuntu-regular"  FontSize="14" Foreground="#9c9fa6"></TextBlock>
-                                </Grid>
-                                <TextBlock Text="Forgot password?" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right"></TextBlock>
-                            </Grid>
-                            <Grid Margin="0 24 0 0" Height="18">
-                                <Grid Width="216" >
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"></ColumnDefinition>
-                                        <ColumnDefinition Width="48"></ColumnDefinition>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="Don't have an account? " FontFamily="ubuntu-light" FontWeight="Light" FontSize="16"></TextBlock>
-                                    <TextBlock Grid.Column="1" Text="Create" FontFamily="ubuntu-light" FontSize="16" Foreground="#da8cff"></TextBlock>
-                                </Grid>
-                            </Grid>
+                    <StackPanel Width="288" HorizontalAlignment="Left">
+                        <TextBox Style="{StaticResource textbox-primary}"
+                                 Height="46"
+                                 Margin="0 0 0 18"
+                                 Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"
+                                 controls:TextBoxHelper.Watermark="UserName"/>
+
+                        <Border BorderThickness="1"
+                                BorderBrush="{DynamicResource ThemeInputBorder}"
+                                Background="{DynamicResource ThemeInputBg}"
+                                CornerRadius="3"
+                                Margin="2 0 2 18">
+                            <PasswordBox Height="44"
+                                         Padding="10 0"
+                                         VerticalContentAlignment="Center"
+                                         Background="Transparent"
+                                         Foreground="{DynamicResource ThemeTextPrimary}"
+                                         BorderThickness="0"
+                                         controls:TextBoxHelper.Watermark="Password (演示无需校验)"/>
+                        </Border>
+
+                        <!-- SIGN IN 按钮：直接登录跳转首页 -->
+                        <Button Style="{StaticResource btn-gradient-primary}"
+                                Content="SIGN IN"
+                                Height="48"
+                                Margin="2 10 2 0"
+                                Cursor="Hand"
+                                cal:Message.Attach="[Event Click] = [Action SignInAsync()]"/>
+
+                        <Grid Margin="2 14 2 8" Height="32">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Cursor="Hand"
+                                        cal:Message.Attach="[Event MouseLeftButtonDown] = [Action KeepAccoutSigned()]">
+                                <iconPacks:PackIconMaterial Kind="{Binding LoginKeepSigned}" Background="Transparent" Foreground="{DynamicResource ThemeAccentBrush}" VerticalAlignment="Center" Margin="0 0 8 0"/>
+                                <TextBlock VerticalAlignment="Center" Text="Keep me signed in" FontFamily="ubuntu-regular" FontSize="13.5" Foreground="{DynamicResource ThemeTextSecondary}"/>
+                            </StackPanel>
+                            <TextBlock Text="Forgot password?" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="{DynamicResource ThemeTextSecondary}" FontSize="13"/>
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0 18 0 0">
+                            <TextBlock Text="Don't have an account? " FontFamily="ubuntu-light" FontSize="14" Foreground="{DynamicResource ThemeTextSecondary}"/>
+                            <TextBlock Text="Create" FontFamily="ubuntu-medium" FontSize="14" Foreground="{DynamicResource ThemeAccentBrush}"/>
                         </StackPanel>
-                    </Grid>
+                    </StackPanel>
                 </StackPanel>
-            </Grid>
-        </Border>
+            </Border>
+        </StackPanel>
     </Grid>
 </UserControl>

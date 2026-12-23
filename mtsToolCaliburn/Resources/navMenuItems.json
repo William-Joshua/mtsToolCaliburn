@@ -31,6 +31,12 @@
               "master": true
             },
             {
+              "name": "cards",
+              "title": "Cards",
+              "url": "Pages.CardsPageViewModel",
+              "master": true
+            },
+            {
               "name": "typography",
               "title": "Typography",
               "url": "Pages.TypographyPageViewModel",
@@ -40,6 +46,24 @@
               "name": "border_box",
               "title": "BorderBox",
               "url": "Pages.BorderBoxPageViewModel",
+              "master": true
+            },
+            {
+              "name": "textboxes",
+              "title": "TextBoxes",
+              "url": "Pages.TextBoxesPageViewModel",
+              "master": true
+            },
+            {
+              "name": "comboboxes",
+              "title": "ComboBoxes",
+              "url": "Pages.ComboBoxesPageViewModel",
+              "master": true
+            },
+            {
+              "name": "toast",
+              "title": "Toast",
+              "url": "Pages.ToastPageViewModel",
               "master": true
             }
           ]
@@ -78,6 +102,18 @@
               "name": "green_layout_form",
               "title": "Green Layout Form",
               "url": "Pages.GreenLayoutFormPageViewModel",
+              "master": true
+            },
+            {
+              "name": "tab_pagination",
+              "title": "Tab Pagination",
+              "url": "Pages.TabPaginationPageViewModel",
+              "master": true
+            },
+            {
+              "name": "validation_form",
+              "title": "Validation Form",
+              "url": "Pages.ValidationFormPageViewModel",
               "master": true
             }
           ]
@@ -151,6 +187,12 @@
               "title": "Fishbone table",
               "url": "Pages.FishboneTablePageViewModel",
               "master": true
+            },
+            {
+              "name": "multi_select_table",
+              "title": "MultiSelect table",
+              "url": "Pages.MultiSelectTablePageViewModel",
+              "master": true
             }
           ]
         }
@@ -193,6 +235,30 @@
               "title": "Monitor Screen",
               "url": "Pages.MonitorScreenPageViewModel",
               "master": false
+            },
+            {
+              "name": "user_editor",
+              "title": "Code / MD Editor",
+              "url": "Pages.UserEditorPageViewModel",
+              "master": true
+            },
+            {
+              "name": "scada_board",
+              "title": "SCADA Board",
+              "url": "Pages.ScadaBoardPageViewModel",
+              "master": true
+            },
+            {
+              "name": "paint_board",
+              "title": "Paint Board (画图板)",
+              "url": "Pages.PaintBoardPageViewModel",
+              "master": true
+            },
+            {
+              "name": "node_flow_editor",
+              "title": "Node Flow Editor",
+              "url": "Pages.NodeFlowEditorPageViewModel",
+              "master": true
             }
           ]
         }
