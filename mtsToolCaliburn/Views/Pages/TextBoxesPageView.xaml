@@ -1,0 +1,308 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.TextBoxesPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:cal="http://www.caliburnproject.org"
+             xmlns:commons="clr-namespace:mtsToolCaliburn.Commons"
+             mc:Ignorable="d"
+             d:DesignHeight="960" d:DesignWidth="1060">
+    <UserControl.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondary}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="2 10 0 4"/>
+        </Style>
+        <Style x:Key="FieldHint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextMuted}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Margin" Value="4 2 0 0"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 卡片 1：基础文本输入 & 带水印输入 -->
+        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource container}" Margin="0 0 0 16">
+            <StackPanel Margin="14">
+                <Label Style="{StaticResource card-title}" Content="基础文本 &amp; 水印输入"/>
+                <Label Style="{StaticResource card-description}" Content="使用 textbox-primary / textbox-primary-multiline，支持水印、一键清空与双主题适配"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="普通文本输入框 (textbox-primary)"/>
+                <TextBox Style="{StaticResource textbox-primary}"
+                         Text="{Binding BasicText, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="带水印文本输入框 (mah:TextBoxHelper.Watermark)"/>
+                <TextBox Style="{StaticResource textbox-primary}"
+                         Text="{Binding WatermarkText, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="请输入项目名称、设备编号或关键词..."/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="带一键清空按钮 (ShowClearButton=True)"/>
+                <TextBox Style="{StaticResource textbox-primary}"
+                         commons:TextBoxAssist.ShowClearButton="True"
+                         Text="{Binding ClearableText, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="输入任意内容后右侧将显示清空按钮"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="多行文本输入框 (textbox-primary-multiline)"/>
+                <TextBox Style="{StaticResource textbox-primary-multiline}"
+                         Height="82"
+                         Text="{Binding MultilineText, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="请输入多行备注信息..."/>
+            </StackPanel>
+        </Border>
+
+        <!-- 卡片 2：数字输入框 -->
+        <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource container}" Margin="0 0 0 16">
+            <StackPanel Margin="14">
+                <Label Style="{StaticResource card-title}" Content="数字输入框"/>
+                <Label Style="{StaticResource card-description}" Content="基于 textbox-numeric（自动拦截非数字键入与粘贴），支持整数、小数、负数及步进器"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="纯整数输入（禁止输入字母、符号与空格）"/>
+                <TextBox Style="{StaticResource textbox-numeric}"
+                         Text="{Binding IntegerValue, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="仅允许输入 0-9 整数"
+                         commons:TextBoxAssist.TrailingText="PCS"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="小数输入 + 单位后缀 (AllowDecimal=True)"/>
+                <TextBox Style="{StaticResource textbox-numeric}"
+                         commons:TextBoxAssist.AllowDecimal="True"
+                         Text="{Binding DecimalValue, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="例如 24.85"
+                         commons:TextBoxAssist.TrailingText="℃"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="带正负号浮点输入 (AllowDecimal=True, AllowNegative=True)"/>
+                <TextBox Style="{StaticResource textbox-numeric}"
+                         commons:TextBoxAssist.AllowDecimal="True"
+                         commons:TextBoxAssist.AllowNegative="True"
+                         Text="{Binding SignedOffsetValue, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="支持正负数，例如 -12.5"
+                         commons:TextBoxAssist.LeadingText="±"
+                         commons:TextBoxAssist.TrailingText="mm"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="MahApps 步进微调数字框 (NumericUpDown)"/>
+                <mah:NumericUpDown Height="36"
+                                   Margin="2"
+                                   Minimum="0"
+                                   Maximum="500"
+                                   Interval="5"
+                                   StringFormat="0 秒"
+                                   Value="{Binding StepperValue, Mode=TwoWay}"
+                                   Background="{DynamicResource ThemeInputBg}"
+                                   Foreground="{DynamicResource ThemeTextPrimary}"
+                                   BorderBrush="{DynamicResource ThemeInputBorder}"/>
+                <TextBlock Style="{StaticResource FieldHint}"
+                           Text="提示：纯数字框同时对键盘输入与 Ctrl+V 粘贴生效，可直接复用到任意表单。"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 卡片 3：带验证功能的输入框 -->
+        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource container}" Margin="0 0 0 16">
+            <StackPanel Margin="14">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Left">
+                        <Label Style="{StaticResource card-title}" Content="带验证功能的输入框"/>
+                        <Label Style="{StaticResource card-description}" Content="支持 WPF IDataErrorInfo 与 Success / Warning / Error 三态实时校验"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="用户名（必填，3 ~ 16 位 · IDataErrorInfo 实时绑定）"/>
+                <TextBox Style="{StaticResource textbox-validation}"
+                         commons:TextBoxAssist.LeadingIcon="AccountCheckOutline"
+                         commons:TextBoxAssist.ValidationState="{Binding UserNameState}"
+                         commons:TextBoxAssist.HelperText="{Binding UserNameHelper}"
+                         mah:TextBoxHelper.Watermark="请输入 3 ~ 16 位用户名"
+                         Text="{Binding RequiredUserName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="邮箱地址（正则格式校验 · IDataErrorInfo）"/>
+                <TextBox Style="{StaticResource textbox-validation}"
+                         commons:TextBoxAssist.LeadingIcon="EmailOutline"
+                         commons:TextBoxAssist.ValidationState="{Binding EmailState}"
+                         commons:TextBoxAssist.HelperText="{Binding EmailHelper}"
+                         mah:TextBoxHelper.Watermark="name@company.com"
+                         Text="{Binding EmailAddress, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="手机号（11 位校验 · 初始故意少 1 位演示 Error 状态）"/>
+                <TextBox Style="{StaticResource textbox-validation}"
+                         commons:TextBoxAssist.NumericOnly="True"
+                         commons:TextBoxAssist.LeadingIcon="Cellphone"
+                         commons:TextBoxAssist.ValidationState="{Binding PhoneState}"
+                         commons:TextBoxAssist.HelperText="{Binding PhoneHelper}"
+                         mah:TextBoxHelper.Watermark="请输入 11 位手机号"
+                         Text="{Binding PhoneNumber, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="服务端口（1~1023 显示 Warning，1024~65535 显示 Success）"/>
+                <TextBox Style="{StaticResource textbox-validation}"
+                         commons:TextBoxAssist.NumericOnly="True"
+                         commons:TextBoxAssist.LeadingIcon="LanConnect"
+                         commons:TextBoxAssist.ValidationState="{Binding PortState}"
+                         commons:TextBoxAssist.HelperText="{Binding PortHelper}"
+                         mah:TextBoxHelper.Watermark="1 ~ 65535"
+                         Text="{Binding ServicePort, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <StackPanel Orientation="Horizontal" Margin="2 12 0 6">
+                    <Button Style="{StaticResource btn-gradient-primary}"
+                            Content="校验全部"
+                            Height="34"
+                            Padding="18 0"
+                            Margin="0 0 8 0"
+                            cal:Message.Attach="[Event Click] = [Action ValidateAll()]"/>
+                    <Button Style="{StaticResource btn-outline-secondary}"
+                            Content="填充合规示例"
+                            Height="34"
+                            Padding="14 0"
+                            cal:Message.Attach="[Event Click] = [Action ResetValidationDemo()]"/>
+                </StackPanel>
+
+                <Border Background="{DynamicResource ThemeSurfaceBg}"
+                        BorderBrush="{DynamicResource ThemeCardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="10 8"
+                        Margin="2 4 2 0">
+                    <TextBlock Text="{Binding ValidationSummary}"
+                               Foreground="{DynamicResource ThemeTextSecondary}"
+                               FontSize="12"
+                               TextWrapping="Wrap"/>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- 卡片 4：带 ICON 图标与前后缀的输入框 -->
+        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource container}" Margin="0 0 0 16">
+            <StackPanel Margin="14">
+                <Label Style="{StaticResource card-title}" Content="带 ICON 图标与前后缀的输入框"/>
+                <Label Style="{StaticResource card-description}" Content="使用 textbox-icon，自由组合 LeadingIcon / TrailingIcon / LeadingText / TrailingText"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="前置图标（AccountOutline）"/>
+                <TextBox Style="{StaticResource textbox-icon}"
+                         commons:TextBoxAssist.LeadingIcon="AccountOutline"
+                         Text="{Binding IconUserText, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="请输入操作员账号"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="前置搜索图标 + 一键清空按钮"/>
+                <TextBox Style="{StaticResource textbox-icon}"
+                         commons:TextBoxAssist.LeadingIcon="Magnify"
+                         commons:TextBoxAssist.ShowClearButton="True"
+                         Text="{Binding IconSearchText, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="输入关键字搜索设备或订单..."/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="双侧图标（ShieldLockOutline + KeyVariant）"/>
+                <TextBox Style="{StaticResource textbox-icon}"
+                         commons:TextBoxAssist.LeadingIcon="ShieldLockOutline"
+                         commons:TextBoxAssist.TrailingIcon="KeyVariant"
+                         Text="{Binding IconTokenText, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="API Access Token"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="文本前后缀组合（https:// + .mts-cloud.com）"/>
+                <TextBox Style="{StaticResource textbox-icon}"
+                         commons:TextBoxAssist.LeadingText="https://"
+                         commons:TextBoxAssist.TrailingText=".mts-cloud.com"
+                         Text="{Binding AddonDomainText, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="子域名"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="货币前缀 + 数字限制 + 单位后缀"/>
+                <TextBox Style="{StaticResource textbox-icon}"
+                         commons:TextBoxAssist.NumericOnly="True"
+                         commons:TextBoxAssist.AllowDecimal="True"
+                         commons:TextBoxAssist.LeadingText="¥"
+                         commons:TextBoxAssist.TrailingText="元"
+                         Text="{Binding AddonBudgetText, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="0.00"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 卡片 5：带复选框的文本输入框 -->
+        <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource container}">
+            <StackPanel Margin="14">
+                <Label Style="{StaticResource card-title}" Content="带复选框的文本输入框"/>
+                <Label Style="{StaticResource card-description}" Content="使用 textbox-checkbox，取消勾选自动锁定输入区，复选框仍可随时切换"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="纯复选框前置（勾选启用自定义接口）"/>
+                <TextBox Style="{StaticResource textbox-checkbox}"
+                         commons:TextBoxAssist.IsChecked="{Binding EnableCustomEndpoint}"
+                         Text="{Binding CustomEndpoint, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="请输入自定义 API Endpoint"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="带文字标签的复选框（默认未勾选锁定，勾选后可编辑）"/>
+                <TextBox Style="{StaticResource textbox-checkbox}"
+                         commons:TextBoxAssist.CheckBoxText="启用代理"
+                         commons:TextBoxAssist.IsChecked="{Binding EnableProxy}"
+                         Text="{Binding ProxyAddress, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="例如 127.0.0.1:7890"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="复选框 + 纯数字限制（告警阈值）"/>
+                <TextBox Style="{StaticResource textbox-checkbox}"
+                         commons:TextBoxAssist.CheckBoxText="超限告警"
+                         commons:TextBoxAssist.IsChecked="{Binding EnableAlertThreshold}"
+                         commons:TextBoxAssist.NumericOnly="True"
+                         Text="{Binding AlertThreshold, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="输入百分比阈值 (1-100)"/>
+
+                <Border Background="{DynamicResource ThemeSurfaceBg}"
+                        BorderBrush="{DynamicResource ThemeCardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="10 8"
+                        Margin="2 12 2 0">
+                    <TextBlock Text="{Binding CheckBoxSummary}"
+                               Foreground="{DynamicResource ThemeTextSecondary}"
+                               FontSize="12"
+                               TextWrapping="Wrap"/>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- 卡片 6：只读与不可用样式 -->
+        <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource container}">
+            <StackPanel Margin="14">
+                <Label Style="{StaticResource card-title}" Content="只读 &amp; 不可用样式"/>
+                <Label Style="{StaticResource card-description}" Content="区分只读（可选中复制）与不可用（完全禁用），并支持运行时动态切换"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="只读样式（textbox-primary-readonly · 带锁定图标，支持复制）"/>
+                <TextBox Style="{StaticResource textbox-primary-readonly}"
+                         Text="{Binding ReadOnlyCode}"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="基础框只读态（textbox-primary + IsReadOnly=True）"/>
+                <TextBox Style="{StaticResource textbox-primary}"
+                         IsReadOnly="True"
+                         Text="SN-9004-8821-ACFF（可直接拖选 Ctrl+C 复制）"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="不可用样式（textbox-disabled · 带禁用图标）"/>
+                <TextBox Style="{StaticResource textbox-disabled}"
+                         Text="{Binding DisabledValue}"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="动态状态切换体验（实时切换 IsReadOnly / IsEnabled）"/>
+                <TextBox Style="{StaticResource textbox-primary}"
+                         Text="{Binding DynamicDemoText, UpdateSourceTrigger=PropertyChanged}"
+                         IsReadOnly="{Binding IsDynamicReadOnly}"
+                         IsEnabled="{Binding IsDynamicEnabled}"/>
+
+                <StackPanel Orientation="Horizontal" Margin="4 8 0 0">
+                    <CheckBox Content="只读 (IsReadOnly)"
+                              IsChecked="{Binding IsDynamicReadOnly}"
+                              Foreground="{DynamicResource ThemeTextSecondary}"
+                              Margin="0 0 18 0"
+                              Cursor="Hand"/>
+                    <CheckBox Content="启用 (IsEnabled)"
+                              IsChecked="{Binding IsDynamicEnabled}"
+                              Foreground="{DynamicResource ThemeTextSecondary}"
+                              Cursor="Hand"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

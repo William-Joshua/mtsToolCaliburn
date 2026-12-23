@@ -1,0 +1,231 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.ToastPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+             xmlns:cal="http://www.caliburnproject.org"
+             xmlns:commons="clr-namespace:mtsToolCaliburn.Commons"
+             mc:Ignorable="d"
+             d:DesignHeight="980" d:DesignWidth="1080">
+    <UserControl.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondary}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="2 8 0 4"/>
+        </Style>
+        <Style x:Key="CodeViewerBox" TargetType="TextBox">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="Background" Value="#141920"/>
+            <Setter Property="Foreground" Value="#c9d1d9"/>
+            <Setter Property="BorderBrush" Value="#2b3746"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Padding" Value="12 10"/>
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="HorizontalScrollBarVisibility" Value="Auto"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 顶部：弹出位置控制栏 -->
+        <Border Grid.Row="0" Grid.ColumnSpan="3" Style="{StaticResource container}" Margin="0 0 0 16">
+            <DockPanel Margin="14 12">
+                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <TextBlock Text="全局 Toast 位置与队列控制" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}"/>
+                    <TextBlock Text="{Binding CurrentPositionLabel, StringFormat=当前弹出位置：{0}}"
+                               FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0 3 0 0"/>
+                </StackPanel>
+
+                <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Style="{StaticResource btn-outline-primary}" Content="右上角" Height="32" Padding="14 0" Margin="0 0 6 0"
+                            cal:Message.Attach="[Event Click] = [Action SetPositionTopRight()]"/>
+                    <Button Style="{StaticResource btn-outline-primary}" Content="顶部居中" Height="32" Padding="14 0" Margin="0 0 6 0"
+                            cal:Message.Attach="[Event Click] = [Action SetPositionTopCenter()]"/>
+                    <Button Style="{StaticResource btn-outline-primary}" Content="右下角" Height="32" Padding="14 0" Margin="0 0 6 0"
+                            cal:Message.Attach="[Event Click] = [Action SetPositionBottomRight()]"/>
+                    <Button Style="{StaticResource btn-outline-primary}" Content="底部居中" Height="32" Padding="14 0" Margin="0 0 12 0"
+                            cal:Message.Attach="[Event Click] = [Action SetPositionBottomCenter()]"/>
+                    <Button Style="{StaticResource btn-outline-danger}" Content="清空全部" Height="32" Padding="14 0"
+                            cal:Message.Attach="[Event Click] = [Action ClearAllToasts()]"/>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- 卡片 1：标准卡片 & 实心高亮样式 -->
+        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource container}" Margin="0 0 0 16">
+            <StackPanel Margin="14">
+                <Label Style="{StaticResource card-title}" Content="1. 标准卡片样式 (Standard)"/>
+                <Label Style="{StaticResource card-description}" Content="左侧色条 + 图标 + 标题/正文 + 关闭按钮，适配双主题背景"/>
+
+                <WrapPanel Margin="0 6 0 14">
+                    <Button Style="{StaticResource btn-gradient-success}" Content="Success 成功" Height="36" Padding="14 0" Margin="0 0 8 8"
+                            cal:Message.Attach="[Event Click] = [Action ShowStandardSuccess()]"/>
+                    <Button Style="{StaticResource btn-gradient-info}" Content="Info 提示" Height="36" Padding="14 0" Margin="0 0 8 8"
+                            cal:Message.Attach="[Event Click] = [Action ShowStandardInfo()]"/>
+                    <Button Style="{StaticResource btn-gradient-warning}" Content="Warning 警告" Height="36" Padding="14 0" Margin="0 0 8 8"
+                            cal:Message.Attach="[Event Click] = [Action ShowStandardWarning()]"/>
+                    <Button Style="{StaticResource btn-gradient-danger}" Content="Error 错误" Height="36" Padding="14 0" Margin="0 0 8 8"
+                            cal:Message.Attach="[Event Click] = [Action ShowStandardError()]"/>
+                    <Button Style="{StaticResource btn-gradient-primary}" Content="Accent 公告" Height="36" Padding="14 0" Margin="0 0 8 8"
+                            cal:Message.Attach="[Event Click] = [Action ShowStandardAccent()]"/>
+                </WrapPanel>
+
+                <Label Style="{StaticResource card-title}" Content="2. 实心高亮样式 (Filled)"/>
+                <Label Style="{StaticResource card-description}" Content="高对比度实心背景，适合强提醒、紧急告警与关键状态反馈"/>
+
+                <WrapPanel Margin="0 6 0 0">
+                    <Button Style="{StaticResource btn-success}" Content="实心 Success" Height="36" Padding="14 0" Margin="0 0 8 8"
+                            cal:Message.Attach="[Event Click] = [Action ShowFilledSuccess()]"/>
+                    <Button Style="{StaticResource btn-info}" Content="实心 Info" Height="36" Padding="14 0" Margin="0 0 8 8"
+                            cal:Message.Attach="[Event Click] = [Action ShowFilledInfo()]"/>
+                    <Button Style="{StaticResource btn-warning}" Content="实心 Warning" Height="36" Padding="14 0" Margin="0 0 8 8"
+                            cal:Message.Attach="[Event Click] = [Action ShowFilledWarning()]"/>
+                    <Button Style="{StaticResource btn-danger}" Content="实心 Error" Height="36" Padding="14 0" Margin="0 0 8 8"
+                            cal:Message.Attach="[Event Click] = [Action ShowFilledError()]"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- 卡片 2：胶囊轻提示 / 交互按钮 / 常驻告警 / 队列堆叠 -->
+        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource container}" Margin="0 0 0 16">
+            <StackPanel Margin="14">
+                <Label Style="{StaticResource card-title}" Content="3. 胶囊轻提示 / 交互按钮 / 常驻告警"/>
+                <Label Style="{StaticResource card-description}" Content="覆盖 CompactPill、Actionable（带回调按钮）、Persistent（手动关闭）与队列堆叠"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="轻提示胶囊 (CompactPill)"/>
+                <WrapPanel Margin="0 4 0 8">
+                    <Button Style="{StaticResource btn-outline-success}" Content="胶囊：已保存草稿" Height="34" Padding="14 0" Margin="0 0 8 6"
+                            cal:Message.Attach="[Event Click] = [Action ShowCompactPillSuccess()]"/>
+                    <Button Style="{StaticResource btn-outline-info}" Content="胶囊：已复制文本" Height="34" Padding="14 0" Margin="0 0 8 6"
+                            cal:Message.Attach="[Event Click] = [Action ShowCompactPillInfo()]"/>
+                </WrapPanel>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="带操作按钮的交互式 Toast (Actionable)"/>
+                <WrapPanel Margin="0 4 0 8">
+                    <Button Style="{StaticResource btn-outline-primary}" Content="归档提示 + 撤销按钮" Height="34" Padding="14 0" Margin="0 0 8 6"
+                            cal:Message.Attach="[Event Click] = [Action ShowActionableUndo()]"/>
+                    <Button Style="{StaticResource btn-outline-danger}" Content="导出失败 + 重试按钮" Height="34" Padding="14 0" Margin="0 0 8 6"
+                            cal:Message.Attach="[Event Click] = [Action ShowActionableRetry()]"/>
+                </WrapPanel>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="常驻不自动消失 &amp; 多条连发堆叠"/>
+                <WrapPanel Margin="0 4 0 8">
+                    <Button Style="{StaticResource btn-outline-warning}" Content="常驻告警 (需手动 ×)" Height="34" Padding="14 0" Margin="0 0 8 6"
+                            cal:Message.Attach="[Event Click] = [Action ShowPersistentAlert()]"/>
+                    <Button Style="{StaticResource btn-gradient-dark}" Content="连续弹出 3 条队列" Height="34" Padding="14 0" Margin="0 0 8 6"
+                            cal:Message.Attach="[Event Click] = [Action ShowBurstStack()]"/>
+                </WrapPanel>
+
+                <Border Background="{DynamicResource ThemeSurfaceBg}"
+                        BorderBrush="{DynamicResource ThemeCardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="10 8"
+                        Margin="2 6 2 0">
+                    <TextBlock Text="{Binding LastActionLog}"
+                               Foreground="{DynamicResource ThemeTextSecondary}"
+                               FontSize="12"
+                               TextWrapping="Wrap"/>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- 卡片 3：自定义 Toast 调试器 -->
+        <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource container}">
+            <StackPanel Margin="14">
+                <Label Style="{StaticResource card-title}" Content="4. 自定义 Toast 调试器"/>
+                <Label Style="{StaticResource card-description}" Content="自由组合标题、正文、语义类型、样式变体与自动关闭时长"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="标题（CompactPill 模式下自动隐藏）"/>
+                <TextBox Style="{StaticResource textbox-primary}"
+                         Text="{Binding CustomTitle, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="输入 Toast 标题"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="通知内容"/>
+                <TextBox Style="{StaticResource textbox-primary}"
+                         Text="{Binding CustomMessage, UpdateSourceTrigger=PropertyChanged}"
+                         mah:TextBoxHelper.Watermark="输入 Toast 通知正文"/>
+
+                <Grid Margin="0 4 0 0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="110"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="类型 (ToastType)"/>
+                        <ComboBox Style="{StaticResource select-primary}"
+                                  ItemsSource="{Binding TypeOptions}"
+                                  SelectedItem="{Binding CustomType, Mode=TwoWay}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="样式 (Variant)"/>
+                        <ComboBox Style="{StaticResource select-primary}"
+                                  ItemsSource="{Binding VariantOptions}"
+                                  SelectedItem="{Binding CustomVariant, Mode=TwoWay}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="时长 (ms)"/>
+                        <TextBox Style="{StaticResource textbox-numeric}"
+                                 Text="{Binding CustomDurationMs, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                </Grid>
+
+                <Button Style="{StaticResource btn-gradient-primary}"
+                        Content="发送自定义 Toast"
+                        Height="36"
+                        Width="160"
+                        HorizontalAlignment="Left"
+                        Margin="2 14 0 0"
+                        cal:Message.Attach="[Event Click] = [Action SendCustomToast()]"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 卡片 4：DI 调用示例代码 -->
+        <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource container}">
+            <DockPanel Margin="14">
+                <DockPanel DockPanel.Dock="Top" Margin="0 0 0 8">
+                    <StackPanel DockPanel.Dock="Left">
+                        <Label Style="{StaticResource card-title}" Content="5. ViewModel 调用代码"/>
+                        <Label Style="{StaticResource card-description}" Content="在任意页面通过构造函数注入 IToastService 即可全局弹出"/>
+                    </StackPanel>
+                    <Button DockPanel.Dock="Right"
+                            Content="复制代码"
+                            Height="28"
+                            Padding="12 0"
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            Cursor="Hand"
+                            Background="{DynamicResource ThemeSurfaceBg}"
+                            Foreground="{DynamicResource ThemeAccentBrush}"
+                            BorderBrush="{DynamicResource ThemeAccentBrush}"
+                            BorderThickness="1"
+                            cal:Message.Attach="[Event Click] = [Action CopyUsageCode()]"/>
+                </DockPanel>
+                <TextBox Style="{StaticResource CodeViewerBox}"
+                         MinHeight="240"
+                         Text="{Binding UsageCode, Mode=OneWay}"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

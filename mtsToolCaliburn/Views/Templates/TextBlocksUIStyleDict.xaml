@@ -2,13 +2,17 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
                     xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+                    xmlns:commons="clr-namespace:mtsToolCaliburn.Commons"
                     xmlns:local="clr-namespace:mtsToolCaliburn.Views.Templates">
+
+    <!-- 1. 基础文本输入框（支持水印、一键清空、只读态、禁用态、双主题自适应） -->
     <Style x:Key="textbox-primary" TargetType="TextBox">
         <Setter Property="Background" Value="{DynamicResource ThemeInputBg}"/>
         <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}"/>
         <Setter Property="CaretBrush" Value="{DynamicResource ThemeTextPrimary}"/>
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="Padding" Value="8 0"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="10 0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -23,20 +27,308 @@
                             Margin="2"
                             SnapsToDevicePixels="True">
                         <Grid>
-                            <!-- 原生输入宿主（无双层 TextBox 嵌套，支持光标、选区、IME 与原生绑定） -->
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 原生输入宿主 -->
                             <ScrollViewer x:Name="PART_ContentHost"
+                                          Grid.Column="0"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                           Focusable="False"
                                           HorizontalScrollBarVisibility="Hidden"
                                           VerticalScrollBarVisibility="Hidden"/>
-                            <!-- 自定义水印：可自由修改颜色、字号、字体、透明度与对齐方式 -->
+
+                            <!-- 自定义水印 -->
                             <TextBlock x:Name="WatermarkText"
+                                       Grid.Column="0"
                                        Text="{TemplateBinding mah:TextBoxHelper.Watermark}"
                                        Foreground="{DynamicResource ThemeTextMuted}"
                                        FontSize="{TemplateBinding FontSize}"
                                        Margin="{TemplateBinding Padding}"
                                        Padding="2 0 0 0"
                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                       HorizontalAlignment="Left"
+                                       IsHitTestVisible="False"
+                                       Visibility="Collapsed"/>
+
+                            <!-- 可选一键清空按钮 -->
+                            <Button x:Name="ClearBtn"
+                                    Grid.Column="1"
+                                    Width="26"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    Focusable="False"
+                                    Visibility="Collapsed"
+                                    ToolTip="清空内容"
+                                    Command="{x:Static commons:TextBoxAssist.ClearTextCommand}"
+                                    CommandParameter="{Binding RelativeSource={RelativeSource TemplatedParent}}">
+                                <iconPacks:PackIconMaterial Kind="CloseCircle" Width="13" Height="13" Foreground="{DynamicResource ThemeTextMuted}"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="commons:TextBoxAssist.ShowClearButton" Value="True"/>
+                                <Condition Property="IsReadOnly" Value="False"/>
+                                <Condition Property="IsEnabled" Value="True"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ClearBtn" Property="Visibility" Value="Visible"/>
+                        </MultiTrigger>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="ClearBtn" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="ClearBtn" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{DynamicResource ThemeAccentSecondaryBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsReadOnly" Value="True">
+                            <Setter TargetName="BorderRoot" Property="Background" Value="{DynamicResource ThemeSurfaceBg}"/>
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{DynamicResource ThemeCardBorder}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="BorderRoot" Property="Background" Value="{DynamicResource ThemeSurfaceBg}"/>
+                            <Setter TargetName="BorderRoot" Property="Opacity" Value="0.55"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 2. 只读输入框样式（可选中复制，右侧带只读锁定标识） -->
+    <Style x:Key="textbox-primary-readonly" TargetType="TextBox">
+        <Setter Property="IsReadOnly" Value="True"/>
+        <Setter Property="Background" Value="{DynamicResource ThemeSurfaceBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ThemeCardBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="10 0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <Border x:Name="BorderRoot"
+                            CornerRadius="3"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            Background="{TemplateBinding Background}"
+                            Margin="2"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="32"/>
+                            </Grid.ColumnDefinitions>
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Grid.Column="0"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"/>
+                            <iconPacks:PackIconMaterial Grid.Column="1"
+                                                        Kind="LockOutline"
+                                                        Width="13" Height="13"
+                                                        VerticalAlignment="Center"
+                                                        HorizontalAlignment="Center"
+                                                        Foreground="{DynamicResource ThemeTextMuted}"
+                                                        ToolTip="只读状态（可选中复制）"/>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 3. 不可用（禁用）输入框样式 -->
+    <Style x:Key="textbox-disabled" TargetType="TextBox">
+        <Setter Property="IsEnabled" Value="False"/>
+        <Setter Property="Background" Value="{DynamicResource ThemeSurfaceBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ThemeTextMuted}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ThemeCardBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="10 0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <Border x:Name="BorderRoot"
+                            CornerRadius="3"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            Background="{TemplateBinding Background}"
+                            Opacity="0.62"
+                            Margin="2"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="32"/>
+                            </Grid.ColumnDefinitions>
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Grid.Column="0"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"/>
+                            <TextBlock x:Name="WatermarkText"
+                                       Grid.Column="0"
+                                       Text="{TemplateBinding mah:TextBoxHelper.Watermark}"
+                                       Foreground="{DynamicResource ThemeTextMuted}"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       Margin="{TemplateBinding Padding}"
+                                       Padding="2 0 0 0"
+                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                       IsHitTestVisible="False"
+                                       Visibility="Collapsed"/>
+                            <iconPacks:PackIconMaterial Grid.Column="1"
+                                                        Kind="Cancel"
+                                                        Width="13" Height="13"
+                                                        VerticalAlignment="Center"
+                                                        HorizontalAlignment="Center"
+                                                        Foreground="{DynamicResource ThemeTextMuted}"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 4. 警示图标输入框（兼容旧 key） -->
+    <Style x:Key="textbox-primary-warnig" TargetType="TextBox">
+        <Setter Property="Background" Value="{DynamicResource ThemeInputBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource ThemeTextPrimary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="10 0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <Border x:Name="BorderRoot"
+                            CornerRadius="3"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            Background="{TemplateBinding Background}"
+                            Margin="2"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="34"/>
+                            </Grid.ColumnDefinitions>
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Grid.Column="0"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"/>
+                            <TextBlock x:Name="WatermarkText"
+                                       Grid.Column="0"
+                                       Text="{TemplateBinding mah:TextBoxHelper.Watermark}"
+                                       Foreground="{DynamicResource ThemeTextMuted}"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       Margin="{TemplateBinding Padding}"
+                                       Padding="2 0 0 0"
+                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                       IsHitTestVisible="False"
+                                       Visibility="Collapsed"/>
+                            <Border Grid.Column="1"
+                                    Background="{DynamicResource ThemeSurfaceBg}"
+                                    BorderBrush="{DynamicResource ThemeInputBorder}"
+                                    BorderThickness="1 0 0 0">
+                                <iconPacks:PackIconMaterial Kind="AlertOutline"
+                                                            Width="15" Height="15"
+                                                            VerticalAlignment="Center"
+                                                            HorizontalAlignment="Center"
+                                                            Foreground="#e83e8c"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{DynamicResource ThemeAccentSecondaryBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 5. 多行文本输入框 -->
+    <Style x:Key="textbox-primary-multiline" TargetType="TextBox">
+        <Setter Property="Background" Value="{DynamicResource ThemeInputBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource ThemeTextPrimary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="MinHeight" Value="78"/>
+        <Setter Property="Padding" Value="10 8"/>
+        <Setter Property="AcceptsReturn" Value="True"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="VerticalContentAlignment" Value="Top"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <Border x:Name="BorderRoot"
+                            CornerRadius="3"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            Background="{TemplateBinding Background}"
+                            Margin="2"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          VerticalAlignment="Stretch"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto"/>
+                            <TextBlock x:Name="WatermarkText"
+                                       Text="{TemplateBinding mah:TextBoxHelper.Watermark}"
+                                       Foreground="{DynamicResource ThemeTextMuted}"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       Margin="{TemplateBinding Padding}"
+                                       Padding="2 0 0 0"
+                                       VerticalAlignment="Top"
                                        HorizontalAlignment="Left"
                                        IsHitTestVisible="False"
                                        Visibility="Collapsed"/>
@@ -56,7 +348,7 @@
                             <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="BorderRoot" Property="Opacity" Value="0.6"/>
+                            <Setter TargetName="BorderRoot" Property="Opacity" Value="0.55"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -64,82 +356,532 @@
         </Setter>
     </Style>
 
-    <Style x:Key="textbox-primary-readonly" TargetType="TextBox">
+    <!-- 6. 数字输入框（默认开启纯数字输入限制，可选小数/负数与前后单位后缀） -->
+    <Style x:Key="textbox-numeric" TargetType="TextBox">
+        <Setter Property="commons:TextBoxAssist.NumericOnly" Value="True"/>
+        <Setter Property="Background" Value="{DynamicResource ThemeInputBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource ThemeTextPrimary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontFamily" Value="Consolas, Segoe UI"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="10 0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type TextBox}">
-                    <Border CornerRadius="1" BorderThickness="1" Margin="2"  BorderBrush ="#e9ecef">
-                        <TextBox VerticalAlignment="Center"  Text="{TemplateBinding Text}" BorderThickness="0"  IsReadOnly="True" IsEnabled="False"></TextBox>
+                    <Border x:Name="BorderRoot"
+                            CornerRadius="3"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            Background="{TemplateBinding Background}"
+                            Margin="2"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 前置符号/货币 -->
+                            <Border x:Name="LeadingAddon"
+                                    Grid.Column="0"
+                                    Background="{DynamicResource ThemeSurfaceBg}"
+                                    BorderBrush="{DynamicResource ThemeInputBorder}"
+                                    BorderThickness="0 0 1 0"
+                                    Padding="10 0"
+                                    Visibility="Visible">
+                                <TextBlock Text="{TemplateBinding commons:TextBoxAssist.LeadingText}"
+                                           Foreground="{DynamicResource ThemeTextSecondary}"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Grid.Column="1"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"/>
+
+                            <TextBlock x:Name="WatermarkText"
+                                       Grid.Column="1"
+                                       Text="{TemplateBinding mah:TextBoxHelper.Watermark}"
+                                       Foreground="{DynamicResource ThemeTextMuted}"
+                                       FontSize="12.5"
+                                       Margin="{TemplateBinding Padding}"
+                                       Padding="2 0 0 0"
+                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                       HorizontalAlignment="Left"
+                                       IsHitTestVisible="False"
+                                       Visibility="Collapsed"/>
+
+                            <!-- 后置单位 -->
+                            <Border x:Name="TrailingAddon"
+                                    Grid.Column="2"
+                                    Background="{DynamicResource ThemeSurfaceBg}"
+                                    BorderBrush="{DynamicResource ThemeInputBorder}"
+                                    BorderThickness="1 0 0 0"
+                                    Padding="10 0"
+                                    Visibility="Visible">
+                                <TextBlock Text="{TemplateBinding commons:TextBoxAssist.TrailingText}"
+                                           Foreground="{DynamicResource ThemeAccentBrush}"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="commons:TextBoxAssist.LeadingText" Value="">
+                            <Setter TargetName="LeadingAddon" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="commons:TextBoxAssist.LeadingText" Value="{x:Null}">
+                            <Setter TargetName="LeadingAddon" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="commons:TextBoxAssist.TrailingText" Value="">
+                            <Setter TargetName="TrailingAddon" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="commons:TextBoxAssist.TrailingText" Value="{x:Null}">
+                            <Setter TargetName="TrailingAddon" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{DynamicResource ThemeAccentSecondaryBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="BorderRoot" Property="Opacity" Value="0.55"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
 
-    <Style x:Key="textbox-primary-warnig" TargetType="TextBox">
+    <!-- 7. 带 ICON 图标 / 前后缀的输入框 -->
+    <Style x:Key="textbox-icon" TargetType="TextBox">
+        <Setter Property="Background" Value="{DynamicResource ThemeInputBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource ThemeTextPrimary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="8 0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type TextBox}">
-                    <Grid Margin="2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"></ColumnDefinition>
-                            <ColumnDefinition Width="32px"></ColumnDefinition>
-                        </Grid.ColumnDefinitions>
-                        <Grid Grid.Column="0">
-                            <Border CornerRadius="1" BorderThickness="1" >
-                                <Border.Style>
-                                    <Style>
-                                        <Setter Property="Border.BorderBrush" Value="#e9ecef"/>
-                                        <Style.Triggers>
-                                            <Trigger Property="Border.IsMouseOver" Value="True">
-                                                <Setter Property="Border.BorderBrush" Value="#80bdff" />
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                                <TextBox VerticalAlignment="Center"
-                                         Text="{Binding Path=Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         Background="Transparent"
-                                         BorderThickness="0"
-                                         Padding="6 0"
-                                         mah:TextBoxHelper.Watermark="{TemplateBinding mah:TextBoxHelper.Watermark}"
-                                         mah:TextBoxHelper.WatermarkAlignment="Left"/>
+                    <Border x:Name="BorderRoot"
+                            CornerRadius="3"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            Background="{TemplateBinding Background}"
+                            Margin="2"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 前置文本块 -->
+                            <Border x:Name="LeadingTextAddon"
+                                    Grid.Column="0"
+                                    Background="{DynamicResource ThemeSurfaceBg}"
+                                    BorderBrush="{DynamicResource ThemeInputBorder}"
+                                    BorderThickness="0 0 1 0"
+                                    Padding="10 0">
+                                <TextBlock Text="{TemplateBinding commons:TextBoxAssist.LeadingText}"
+                                           Foreground="{DynamicResource ThemeTextSecondary}"
+                                           FontSize="12.5"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+
+                            <!-- 前置图标 -->
+                            <Border x:Name="LeadingIconHost"
+                                    Grid.Column="1"
+                                    Width="34">
+                                <iconPacks:PackIconMaterial x:Name="LeadingIconElement"
+                                                            Kind="{TemplateBinding commons:TextBoxAssist.LeadingIcon}"
+                                                            Width="15" Height="15"
+                                                            VerticalAlignment="Center"
+                                                            HorizontalAlignment="Center"
+                                                            Foreground="{DynamicResource ThemeTextMuted}"/>
+                            </Border>
+
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Grid.Column="2"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"/>
+
+                            <TextBlock x:Name="WatermarkText"
+                                       Grid.Column="2"
+                                       Text="{TemplateBinding mah:TextBoxHelper.Watermark}"
+                                       Foreground="{DynamicResource ThemeTextMuted}"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       Margin="{TemplateBinding Padding}"
+                                       Padding="2 0 0 0"
+                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                       HorizontalAlignment="Left"
+                                       IsHitTestVisible="False"
+                                       Visibility="Collapsed"/>
+
+                            <!-- 可选清空按钮 -->
+                            <Button x:Name="ClearBtn"
+                                    Grid.Column="3"
+                                    Width="24"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    Focusable="False"
+                                    Visibility="Collapsed"
+                                    ToolTip="清空内容"
+                                    Command="{x:Static commons:TextBoxAssist.ClearTextCommand}"
+                                    CommandParameter="{Binding RelativeSource={RelativeSource TemplatedParent}}">
+                                <iconPacks:PackIconMaterial Kind="CloseCircle" Width="13" Height="13" Foreground="{DynamicResource ThemeTextMuted}"/>
+                            </Button>
+
+                            <!-- 后置图标 -->
+                            <Border x:Name="TrailingIconHost"
+                                    Grid.Column="4"
+                                    Width="34">
+                                <iconPacks:PackIconMaterial x:Name="TrailingIconElement"
+                                                            Kind="{TemplateBinding commons:TextBoxAssist.TrailingIcon}"
+                                                            Width="15" Height="15"
+                                                            VerticalAlignment="Center"
+                                                            HorizontalAlignment="Center"
+                                                            Foreground="{DynamicResource ThemeTextMuted}"/>
+                            </Border>
+
+                            <!-- 后置文本块 -->
+                            <Border x:Name="TrailingTextAddon"
+                                    Grid.Column="5"
+                                    Background="{DynamicResource ThemeSurfaceBg}"
+                                    BorderBrush="{DynamicResource ThemeInputBorder}"
+                                    BorderThickness="1 0 0 0"
+                                    Padding="10 0">
+                                <TextBlock Text="{TemplateBinding commons:TextBoxAssist.TrailingText}"
+                                           Foreground="{DynamicResource ThemeTextSecondary}"
+                                           FontSize="12.5"
+                                           VerticalAlignment="Center"/>
                             </Border>
                         </Grid>
-                        <Grid Grid.Column="1" Background="#e9ecef" >
-                            <Border CornerRadius="1" BorderThickness="1" BorderBrush="#ebedf2" >
-                                <iconPacks:PackIconMaterial  Grid.Column="1" Kind="AlertOutline" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#e83e8c"></iconPacks:PackIconMaterial>
-                            </Border>
-                        </Grid>
-                    </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="commons:TextBoxAssist.LeadingIcon" Value="None">
+                            <Setter TargetName="LeadingIconHost" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="commons:TextBoxAssist.TrailingIcon" Value="None">
+                            <Setter TargetName="TrailingIconHost" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="commons:TextBoxAssist.LeadingText" Value="">
+                            <Setter TargetName="LeadingTextAddon" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="commons:TextBoxAssist.LeadingText" Value="{x:Null}">
+                            <Setter TargetName="LeadingTextAddon" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="commons:TextBoxAssist.TrailingText" Value="">
+                            <Setter TargetName="TrailingTextAddon" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="commons:TextBoxAssist.TrailingText" Value="{x:Null}">
+                            <Setter TargetName="TrailingTextAddon" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="commons:TextBoxAssist.ShowClearButton" Value="True"/>
+                                <Condition Property="IsReadOnly" Value="False"/>
+                                <Condition Property="IsEnabled" Value="True"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ClearBtn" Property="Visibility" Value="Visible"/>
+                        </MultiTrigger>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="ClearBtn" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="ClearBtn" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{DynamicResource ThemeAccentSecondaryBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                            <Setter TargetName="LeadingIconElement" Property="Foreground" Value="{DynamicResource ThemeAccentBrush}"/>
+                            <Setter TargetName="TrailingIconElement" Property="Foreground" Value="{DynamicResource ThemeAccentBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="BorderRoot" Property="Opacity" Value="0.55"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
 
-    <Style x:Key="textbox-primary-multiline" TargetType="TextBox">
+    <!-- 8. 带复选框的文本输入框（取消勾选时自动锁定输入区，复选框仍可随时点击切换） -->
+    <Style x:Key="textbox-checkbox" TargetType="TextBox">
+        <Setter Property="Background" Value="{DynamicResource ThemeInputBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource ThemeTextPrimary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="10 0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type TextBox}">
-                    <Border CornerRadius="1" BorderThickness="1" Margin="2"  >
-                        <Border.Style>
-                            <Style>
-                                <Setter Property="Border.BorderBrush" Value="#e9ecef"/>
-                                <Style.Triggers>
-                                    <Trigger Property="Border.IsMouseOver" Value="True">
-                                        <Setter Property="Border.BorderBrush" Value="#80bdff" />
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-                        <TextBox Height="72"
-                                 VerticalAlignment="Center"
-                                 Text="{Binding Path=Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 TextWrapping="Wrap"
-                                 Background="Transparent"
-                                 BorderThickness="0"
-                                 Padding="6 4"/>
+                    <Border x:Name="BorderRoot"
+                            CornerRadius="3"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            Background="{TemplateBinding Background}"
+                            Margin="2"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 左侧复选框区 -->
+                            <Border Grid.Column="0"
+                                    Background="{DynamicResource ThemeSurfaceBg}"
+                                    BorderBrush="{DynamicResource ThemeInputBorder}"
+                                    BorderThickness="0 0 1 0"
+                                    Padding="10 0">
+                                <CheckBox VerticalAlignment="Center"
+                                          Cursor="Hand"
+                                          Foreground="{DynamicResource ThemeTextSecondary}"
+                                          FontSize="12.5"
+                                          Content="{TemplateBinding commons:TextBoxAssist.CheckBoxText}"
+                                          IsChecked="{Binding Path=(commons:TextBoxAssist.IsChecked), RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"/>
+                            </Border>
+
+                            <!-- 右侧输入区 -->
+                            <Grid x:Name="InputHostGrid" Grid.Column="1">
+                                <ScrollViewer x:Name="PART_ContentHost"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Focusable="False"
+                                              HorizontalScrollBarVisibility="Hidden"
+                                              VerticalScrollBarVisibility="Hidden"/>
+                                <TextBlock x:Name="WatermarkText"
+                                           Text="{TemplateBinding mah:TextBoxHelper.Watermark}"
+                                           Foreground="{DynamicResource ThemeTextMuted}"
+                                           FontSize="{TemplateBinding FontSize}"
+                                           Margin="{TemplateBinding Padding}"
+                                           Padding="2 0 0 0"
+                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                           HorizontalAlignment="Left"
+                                           IsHitTestVisible="False"
+                                           Visibility="Collapsed"/>
+                            </Grid>
+                        </Grid>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{DynamicResource ThemeAccentSecondaryBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="commons:TextBoxAssist.DisableWhenUnchecked" Value="True"/>
+                                <Condition Property="commons:TextBoxAssist.IsChecked" Value="False"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="InputHostGrid" Property="Opacity" Value="0.48"/>
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="commons:TextBoxAssist.DisableWhenUnchecked" Value="True"/>
+                    <Condition Property="commons:TextBoxAssist.IsChecked" Value="False"/>
+                </MultiTrigger.Conditions>
+                <Setter Property="IsReadOnly" Value="True"/>
+                <Setter Property="Background" Value="{DynamicResource ThemeSurfaceBg}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ThemeTextMuted}"/>
+            </MultiTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 9. 带验证功能的输入框（支持 IDataErrorInfo / Validation.HasError 与 ValidationState 三态） -->
+    <Style x:Key="textbox-validation" TargetType="TextBox">
+        <Setter Property="Background" Value="{DynamicResource ThemeInputBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource ThemeTextPrimary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Padding" Value="10 0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Validation.ErrorTemplate" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <StackPanel Margin="2">
+                        <Border x:Name="BorderRoot"
+                                Height="36"
+                                CornerRadius="3"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                Background="{TemplateBinding Background}"
+                                SnapsToDevicePixels="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="32"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- 可选前置图标 -->
+                                <Border x:Name="LeadingIconHost" Grid.Column="0" Width="32">
+                                    <iconPacks:PackIconMaterial Kind="{TemplateBinding commons:TextBoxAssist.LeadingIcon}"
+                                                                Width="14" Height="14"
+                                                                VerticalAlignment="Center"
+                                                                HorizontalAlignment="Center"
+                                                                Foreground="{DynamicResource ThemeTextMuted}"/>
+                                </Border>
+
+                                <ScrollViewer x:Name="PART_ContentHost"
+                                              Grid.Column="1"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Focusable="False"
+                                              HorizontalScrollBarVisibility="Hidden"
+                                              VerticalScrollBarVisibility="Hidden"/>
+
+                                <TextBlock x:Name="WatermarkText"
+                                           Grid.Column="1"
+                                           Text="{TemplateBinding mah:TextBoxHelper.Watermark}"
+                                           Foreground="{DynamicResource ThemeTextMuted}"
+                                           FontSize="{TemplateBinding FontSize}"
+                                           Margin="{TemplateBinding Padding}"
+                                           Padding="2 0 0 0"
+                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                           HorizontalAlignment="Left"
+                                           IsHitTestVisible="False"
+                                           Visibility="Collapsed"/>
+
+                                <!-- 状态图标 -->
+                                <iconPacks:PackIconMaterial x:Name="StatusIcon"
+                                                            Grid.Column="2"
+                                                            Kind="CheckCircleOutline"
+                                                            Width="16" Height="16"
+                                                            VerticalAlignment="Center"
+                                                            HorizontalAlignment="Center"
+                                                            Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 校验/提示信息 -->
+                        <TextBlock x:Name="HelperTextBlock"
+                                   Text="{TemplateBinding commons:TextBoxAssist.HelperText}"
+                                   Foreground="{DynamicResource ThemeTextMuted}"
+                                   FontSize="11.5"
+                                   Margin="2 4 0 0"
+                                   TextWrapping="Wrap"
+                                   Visibility="Visible"/>
+
+                        <!-- 原生 Validation.HasError 错误信息 -->
+                        <TextBlock x:Name="NativeErrorBlock"
+                                   Text="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(Validation.Errors)/ErrorContent}"
+                                   Foreground="#fe7c96"
+                                   FontSize="11.5"
+                                   Margin="2 4 0 0"
+                                   TextWrapping="Wrap"
+                                   Visibility="Collapsed"/>
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="commons:TextBoxAssist.LeadingIcon" Value="None">
+                            <Setter TargetName="LeadingIconHost" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="commons:TextBoxAssist.HelperText" Value="">
+                            <Setter TargetName="HelperTextBlock" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="commons:TextBoxAssist.HelperText" Value="{x:Null}">
+                            <Setter TargetName="HelperTextBlock" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="WatermarkText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{DynamicResource ThemeAccentSecondaryBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                        </Trigger>
+                        <!-- Success -->
+                        <Trigger Property="commons:TextBoxAssist.ValidationState" Value="Success">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="#1bcfb4"/>
+                            <Setter TargetName="StatusIcon" Property="Kind" Value="CheckCircleOutline"/>
+                            <Setter TargetName="StatusIcon" Property="Foreground" Value="#1bcfb4"/>
+                            <Setter TargetName="StatusIcon" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="HelperTextBlock" Property="Foreground" Value="#1bcfb4"/>
+                        </Trigger>
+                        <!-- Warning -->
+                        <Trigger Property="commons:TextBoxAssist.ValidationState" Value="Warning">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="#f59e0b"/>
+                            <Setter TargetName="StatusIcon" Property="Kind" Value="AlertOutline"/>
+                            <Setter TargetName="StatusIcon" Property="Foreground" Value="#f59e0b"/>
+                            <Setter TargetName="StatusIcon" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="HelperTextBlock" Property="Foreground" Value="#f59e0b"/>
+                        </Trigger>
+                        <!-- Error -->
+                        <Trigger Property="commons:TextBoxAssist.ValidationState" Value="Error">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="#fe7c96"/>
+                            <Setter TargetName="StatusIcon" Property="Kind" Value="CloseCircleOutline"/>
+                            <Setter TargetName="StatusIcon" Property="Foreground" Value="#fe7c96"/>
+                            <Setter TargetName="StatusIcon" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="HelperTextBlock" Property="Foreground" Value="#fe7c96"/>
+                        </Trigger>
+                        <!-- 原生 WPF Validation.HasError 优先级最高 -->
+                        <Trigger Property="Validation.HasError" Value="True">
+                            <Setter TargetName="BorderRoot" Property="BorderBrush" Value="#fe7c96"/>
+                            <Setter TargetName="StatusIcon" Property="Kind" Value="CloseCircleOutline"/>
+                            <Setter TargetName="StatusIcon" Property="Foreground" Value="#fe7c96"/>
+                            <Setter TargetName="StatusIcon" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="HelperTextBlock" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="NativeErrorBlock" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

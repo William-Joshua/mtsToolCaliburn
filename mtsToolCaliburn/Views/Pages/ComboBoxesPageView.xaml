@@ -1,0 +1,371 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.ComboBoxesPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:cal="http://www.caliburnproject.org"
+             xmlns:commons="clr-namespace:mtsToolCaliburn.Commons"
+             mc:Ignorable="d"
+             d:DesignHeight="1300" d:DesignWidth="1080">
+    <UserControl.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondary}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="2 10 0 4"/>
+        </Style>
+
+        <Style x:Key="ResultBanner" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource ThemeSurfaceBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeCardBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="10 7"/>
+            <Setter Property="Margin" Value="2 12 2 0"/>
+        </Style>
+
+        <Style x:Key="CodeViewerBox" TargetType="TextBox">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="Background" Value="#141920"/>
+            <Setter Property="Foreground" Value="#c9d1d9"/>
+            <Setter Property="BorderBrush" Value="#2b3746"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Padding" Value="10 8"/>
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="HorizontalScrollBarVisibility" Value="Auto"/>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- 顶部提示栏（显示复制反馈） -->
+        <DockPanel Margin="2 0 2 10">
+            <TextBlock DockPanel.Dock="Left"
+                       Text="每个模块左侧为实时交互演示区，右侧为可直接复用的 XAML 示例代码（支持一键复制）"
+                       Foreground="{DynamicResource ThemeTextSecondary}"
+                       FontSize="12.5"
+                       VerticalAlignment="Center"/>
+            <TextBlock DockPanel.Dock="Right"
+                       Text="{Binding CopyStatus}"
+                       Foreground="{DynamicResource ThemeAccentSecondaryBrush}"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"/>
+        </DockPanel>
+
+        <!-- 1. 基础单选下拉框 -->
+        <Border Style="{StaticResource container}" Margin="0 0 0 16">
+            <Grid Margin="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.05*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="0.95*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 演示区域 -->
+                <StackPanel Grid.Column="0">
+                    <Label Style="{StaticResource card-title}" Content="1. 基础单选下拉框"/>
+                    <Label Style="{StaticResource card-description}" Content="使用 select-primary 样式，支持占位提示、双主题自适应与禁用态"/>
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="目标运行环境（单选）"/>
+                    <ComboBox Style="{StaticResource select-primary}"
+                              commons:ComboBoxAssist.Placeholder="请选择运行环境"
+                              ItemsSource="{Binding EnvironmentOptions}"
+                              SelectedItem="{Binding SelectedEnvironment, Mode=TwoWay}"/>
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="禁用态示例 (IsEnabled=False)"/>
+                    <ComboBox Style="{StaticResource select-primary}"
+                              IsEnabled="False"
+                              ItemsSource="{Binding EnvironmentOptions}"
+                              SelectedItem="{Binding SelectedEnvironment}"/>
+
+                    <Border Style="{StaticResource ResultBanner}">
+                        <TextBlock Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12"
+                                   Text="{Binding SelectedEnvironment, StringFormat=当前选中值：{0}}"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- 代码区域 -->
+                <DockPanel Grid.Column="2">
+                    <DockPanel DockPanel.Dock="Top" Margin="0 0 0 6">
+                        <TextBlock Text="XAML 示例代码" Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="复制代码" Height="26" Padding="10 0" FontSize="11.5" Cursor="Hand"
+                                Background="{DynamicResource ThemeSurfaceBg}" Foreground="{DynamicResource ThemeAccentBrush}"
+                                BorderBrush="{DynamicResource ThemeAccentBrush}" BorderThickness="1"
+                                cal:Message.Attach="[Event Click] = [Action CopyCode('single')]"/>
+                    </DockPanel>
+                    <TextBox Style="{StaticResource CodeViewerBox}" Height="140" Text="{Binding SingleSelectCode, Mode=OneWay}"/>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <!-- 2. 数据绑定下拉框 -->
+        <Border Style="{StaticResource container}" Margin="0 0 0 16">
+            <Grid Margin="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.05*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="0.95*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 演示区域 -->
+                <StackPanel Grid.Column="0">
+                    <Label Style="{StaticResource card-title}" Content="2. 数据绑定下拉框"/>
+                    <Label Style="{StaticResource card-description}" Content="演示 DisplayMemberPath + SelectedValuePath 以及自定义 ItemTemplate 富文本模板"/>
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="绑定对象集合（DisplayMemberPath=Name, SelectedValuePath=Code）"/>
+                    <ComboBox Style="{StaticResource select-primary}"
+                              ItemsSource="{Binding DeviceOptions}"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="Code"
+                              SelectedValue="{Binding SelectedDeviceCode, Mode=TwoWay}"/>
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="自定义 ItemTemplate（带状态指示点与编码）"/>
+                    <ComboBox Style="{StaticResource select-primary}"
+                              ItemsSource="{Binding DeviceOptions}"
+                              SelectedItem="{Binding SelectedRichDevice, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="{Binding StatusColor}" VerticalAlignment="Center" Margin="0 0 8 0"/>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Code, StringFormat= ({0})}" Opacity="0.7" FontSize="12" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <StackPanel Orientation="Horizontal" Margin="2 10 0 0">
+                        <Button Style="{StaticResource btn-outline-primary}"
+                                Content="ViewModel 代码切换选中项"
+                                Height="30" Padding="12 0" FontSize="12"
+                                cal:Message.Attach="[Event Click] = [Action CycleBoundDevice()]"/>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource ResultBanner}">
+                        <TextBlock Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12" TextWrapping="Wrap"
+                                   Text="{Binding SelectedDeviceSummary}"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- 代码区域 -->
+                <DockPanel Grid.Column="2">
+                    <DockPanel DockPanel.Dock="Top" Margin="0 0 0 6">
+                        <TextBlock Text="XAML 示例代码" Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="复制代码" Height="26" Padding="10 0" FontSize="11.5" Cursor="Hand"
+                                Background="{DynamicResource ThemeSurfaceBg}" Foreground="{DynamicResource ThemeAccentBrush}"
+                                BorderBrush="{DynamicResource ThemeAccentBrush}" BorderThickness="1"
+                                cal:Message.Attach="[Event Click] = [Action CopyCode('binding')]"/>
+                    </DockPanel>
+                    <TextBox Style="{StaticResource CodeViewerBox}" Height="210" Text="{Binding DataBindingCode, Mode=OneWay}"/>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <!-- 3. 带复选框的多选下拉框 -->
+        <Border Style="{StaticResource container}" Margin="0 0 0 16">
+            <Grid Margin="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.05*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="0.95*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 演示区域 -->
+                <StackPanel Grid.Column="0">
+                    <Label Style="{StaticResource card-title}" Content="3. 带复选框的多选下拉框"/>
+                    <Label Style="{StaticResource card-description}" Content="使用 select-multiselect，勾选多项时下拉保持展开，点击外部自动收起"/>
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="数据采集协议通道（多选）"/>
+                    <ComboBox Style="{StaticResource select-multiselect}"
+                              commons:ComboBoxAssist.Placeholder="请勾选需要启用的采集通道..."
+                              commons:ComboBoxAssist.DisplayText="{Binding MultiSelectDisplayText}"
+                              ItemsSource="{Binding MultiSelectItems}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                          Margin="6 4"
+                                          Cursor="Hand"
+                                          Foreground="{DynamicResource ThemeTextPrimary}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Tag, StringFormat= [{0}]}"
+                                                   Foreground="{DynamicResource ThemeTextMuted}"
+                                                   FontSize="11.5"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </CheckBox>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <StackPanel Orientation="Horizontal" Margin="2 10 0 0">
+                        <Button Style="{StaticResource btn-outline-primary}" Content="全选" Height="28" Padding="14 0" FontSize="12" Margin="0 0 8 0"
+                                cal:Message.Attach="[Event Click] = [Action SelectAllMulti()]"/>
+                        <Button Style="{StaticResource btn-outline-secondary}" Content="清空" Height="28" Padding="14 0" FontSize="12"
+                                cal:Message.Attach="[Event Click] = [Action ClearAllMulti()]"/>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource ResultBanner}">
+                        <TextBlock Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12" TextWrapping="Wrap"
+                                   Text="{Binding MultiSelectKeysText, StringFormat=已选 Key 集合：{0}}"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- 代码区域 -->
+                <DockPanel Grid.Column="2">
+                    <DockPanel DockPanel.Dock="Top" Margin="0 0 0 6">
+                        <TextBlock Text="XAML 示例代码" Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="复制代码" Height="26" Padding="10 0" FontSize="11.5" Cursor="Hand"
+                                Background="{DynamicResource ThemeSurfaceBg}" Foreground="{DynamicResource ThemeAccentBrush}"
+                                BorderBrush="{DynamicResource ThemeAccentBrush}" BorderThickness="1"
+                                cal:Message.Attach="[Event Click] = [Action CopyCode('multi')]"/>
+                    </DockPanel>
+                    <TextBox Style="{StaticResource CodeViewerBox}" Height="185" Text="{Binding MultiSelectCode, Mode=OneWay}"/>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <!-- 4. 多列表格下拉框 -->
+        <Border Style="{StaticResource container}" Margin="0 0 0 16">
+            <Grid Margin="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.05*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="0.95*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 演示区域 -->
+                <StackPanel Grid.Column="0">
+                    <Label Style="{StaticResource card-title}" Content="4. 多列表格下拉框 (Table-Like)"/>
+                    <Label Style="{StaticResource card-description}" Content="使用 select-table + SharedSizeGroup，下拉展开为带固定表头的多列对齐表格"/>
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="设备台账多列选择（编号 / 名称 / 产线 / 状态）"/>
+                    <ComboBox Style="{StaticResource select-table}"
+                              commons:ComboBoxAssist.DropDownWidth="460"
+                              commons:ComboBoxAssist.Placeholder="点击展开多列表格选择设备..."
+                              commons:ComboBoxAssist.DisplayText="{Binding SelectedEquipmentDisplay}"
+                              ItemsSource="{Binding EquipmentRows}"
+                              SelectedItem="{Binding SelectedEquipmentRow, Mode=TwoWay}">
+                        <commons:ComboBoxAssist.TableHeader>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="90" SharedSizeGroup="ColCode"/>
+                                    <ColumnDefinition Width="145" SharedSizeGroup="ColName"/>
+                                    <ColumnDefinition Width="110" SharedSizeGroup="ColLine"/>
+                                    <ColumnDefinition Width="*" SharedSizeGroup="ColStatus"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="设备编号" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}"/>
+                                <TextBlock Grid.Column="1" Text="设备名称" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}"/>
+                                <TextBlock Grid.Column="2" Text="所属产线" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}"/>
+                                <TextBlock Grid.Column="3" Text="在线状态" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}"/>
+                            </Grid>
+                        </commons:ComboBoxAssist.TableHeader>
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition SharedSizeGroup="ColCode"/>
+                                        <ColumnDefinition SharedSizeGroup="ColName"/>
+                                        <ColumnDefinition SharedSizeGroup="ColLine"/>
+                                        <ColumnDefinition SharedSizeGroup="ColStatus"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Code}" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Line}" Opacity="0.85" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="7" Height="7" Fill="{Binding StatusColor}" Margin="0 0 6 0"/>
+                                        <TextBlock Text="{Binding Status}" Foreground="{Binding StatusColor}" FontWeight="SemiBold" FontSize="12"/>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <Border Style="{StaticResource ResultBanner}">
+                        <TextBlock Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12" TextWrapping="Wrap"
+                                   Text="{Binding SelectedEquipmentDisplay, StringFormat=当前选中行：{0}}"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- 代码区域 -->
+                <DockPanel Grid.Column="2">
+                    <DockPanel DockPanel.Dock="Top" Margin="0 0 0 6">
+                        <TextBlock Text="XAML 示例代码" Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="复制代码" Height="26" Padding="10 0" FontSize="11.5" Cursor="Hand"
+                                Background="{DynamicResource ThemeSurfaceBg}" Foreground="{DynamicResource ThemeAccentBrush}"
+                                BorderBrush="{DynamicResource ThemeAccentBrush}" BorderThickness="1"
+                                cal:Message.Attach="[Event Click] = [Action CopyCode('table')]"/>
+                    </DockPanel>
+                    <TextBox Style="{StaticResource CodeViewerBox}" Height="215" Text="{Binding TableDropDownCode, Mode=OneWay}"/>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <!-- 5. 树状分层下拉框 -->
+        <Border Style="{StaticResource container}" Margin="0 0 0 8">
+            <Grid Margin="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.05*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="0.95*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 演示区域 -->
+                <StackPanel Grid.Column="0">
+                    <Label Style="{StaticResource card-title}" Content="5. 树状分层下拉框 (TreeView Dropdown)"/>
+                    <Label Style="{StaticResource card-description}" Content="使用 select-tree，下拉内置层级树，支持任意节点或仅限叶子节点选择"/>
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="组织架构 / 车间工位树选择"/>
+                    <ComboBox Style="{StaticResource select-tree}"
+                              commons:ComboBoxAssist.Placeholder="请展开树状结构选择组织/工位..."
+                              commons:ComboBoxAssist.DisplayText="{Binding SelectedTreeDisplay}"
+                              commons:ComboBoxAssist.TreeItemsSource="{Binding OrgTreeNodes}"
+                              commons:ComboBoxAssist.TreeSelectedItem="{Binding SelectedTreeNode}"
+                              commons:ComboBoxAssist.TreeLeafOnly="{Binding TreeLeafOnly}">
+                        <commons:ComboBoxAssist.TreeItemTemplate>
+                            <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                <StackPanel Orientation="Horizontal" Margin="2 1">
+                                    <iconPacks:PackIconMaterial Kind="{Binding IconKind}" Width="14" Height="14"
+                                                                Foreground="{DynamicResource ThemeAccentBrush}"
+                                                                VerticalAlignment="Center" Margin="0 0 6 0"/>
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding NodeType, StringFormat= [{0}]}"
+                                               Foreground="{DynamicResource ThemeTextMuted}"
+                                               FontSize="11.5"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </HierarchicalDataTemplate>
+                        </commons:ComboBoxAssist.TreeItemTemplate>
+                    </ComboBox>
+
+                    <CheckBox Content="仅允许选择叶子节点（勾选后点击父节点不会关闭下拉）"
+                              IsChecked="{Binding TreeLeafOnly}"
+                              Foreground="{DynamicResource ThemeTextSecondary}"
+                              Margin="4 10 0 0"
+                              Cursor="Hand"/>
+
+                    <Border Style="{StaticResource ResultBanner}">
+                        <TextBlock Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12" TextWrapping="Wrap"
+                                   Text="{Binding SelectedTreeDisplay, StringFormat=当前选中路径：{0}}"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- 代码区域 -->
+                <DockPanel Grid.Column="2">
+                    <DockPanel DockPanel.Dock="Top" Margin="0 0 0 6">
+                        <TextBlock Text="XAML 示例代码" Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="复制代码" Height="26" Padding="10 0" FontSize="11.5" Cursor="Hand"
+                                Background="{DynamicResource ThemeSurfaceBg}" Foreground="{DynamicResource ThemeAccentBrush}"
+                                BorderBrush="{DynamicResource ThemeAccentBrush}" BorderThickness="1"
+                                cal:Message.Attach="[Event Click] = [Action CopyCode('tree')]"/>
+                    </DockPanel>
+                    <TextBox Style="{StaticResource CodeViewerBox}" Height="205" Text="{Binding TreeDropDownCode, Mode=OneWay}"/>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </StackPanel>
+</UserControl>

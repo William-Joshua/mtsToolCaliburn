@@ -14,7 +14,8 @@ namespace mtsToolCaliburn.ViewModels.Pages
         private readonly ObservableCollection<double> _timePowerValues;
 
         public ISeries[] LastHourSeries { get; }
-        public Axis[] HiddenAxes { get; }
+        public Axis[] LastHourXAxes { get; }
+        public Axis[] LastHourYAxes { get; }
 
         public ISeries[] TimePowerSeries { get; }
         public Axis[] TimePowerXAxes { get; }
@@ -42,6 +43,27 @@ namespace mtsToolCaliburn.ViewModels.Pages
             }
         }
 
+        private string _weeklySalesText = "$ 15,000";
+        public string WeeklySalesText
+        {
+            get { return _weeklySalesText; }
+            set { _weeklySalesText = value; NotifyOfPropertyChange(() => WeeklySalesText); }
+        }
+
+        private string _weeklyOrdersText = "45,633";
+        public string WeeklyOrdersText
+        {
+            get { return _weeklyOrdersText; }
+            set { _weeklyOrdersText = value; NotifyOfPropertyChange(() => WeeklyOrdersText); }
+        }
+
+        private string _visitorsOnlineText = "95,574";
+        public string VisitorsOnlineText
+        {
+            get { return _visitorsOnlineText; }
+            set { _visitorsOnlineText = value; NotifyOfPropertyChange(() => VisitorsOnlineText); }
+        }
+
         public DashboardPageViewModel()
         {
             LastHourSeries = new ISeries[]
@@ -56,9 +78,14 @@ namespace mtsToolCaliburn.ViewModels.Pages
                 }
             };
 
-            HiddenAxes = new Axis[]
+            LastHourXAxes = new Axis[]
             {
                 new Axis { IsVisible = false }
+            };
+
+            LastHourYAxes = new Axis[]
+            {
+                new Axis { IsVisible = false, MinLimit = 0 }
             };
 
             _timePowerValues = new ObservableCollection<double> { 5, 9, 8, 6, 1, 5, 7, 3, 6, 3 };
