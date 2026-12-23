@@ -67,7 +67,7 @@
                     <Grid Width="54" DockPanel.Dock="Right"  Background="Transparent"  cal:Message.Attach="[Event MouseLeftButtonDown] = [Action PowerOff()]">
                         <iconPacks:PackIconMaterial Kind="Power" VerticalAlignment="Center" HorizontalAlignment="Center" Cursor="Hand"    Foreground="#9c9fa6"  Name="Power"  ></iconPacks:PackIconMaterial>
                     </Grid>
-                    <Grid Width="54" DockPanel.Dock="Right" Background="Transparent" >
+                    <Grid Width="54" DockPanel.Dock="Right" Background="Transparent" Cursor="Hand" ToolTip="查看系统通知（演示右下角 Toast）" cal:Message.Attach="[Event MouseLeftButtonDown] = [Action ShowBellNotification()]">
 
                         <Grid Width ="20" Height="36">
                             <Grid.RowDefinitions>
@@ -135,5 +135,214 @@
                 </Grid>
             </Grid>
         </ScrollViewer>
+
+        <!-- 全局 Busy Indicator / Loading 遮罩层 -->
+        <Grid Grid.Row="0" Grid.RowSpan="2"
+              Panel.ZIndex="998"
+              Background="#770d131a"
+              Visibility="{Binding LoadingService.OverlayVisibility}">
+            <Border HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    MinWidth="240"
+                    Padding="28 22"
+                    CornerRadius="8"
+                    Background="{DynamicResource ThemeCardBg}"
+                    BorderBrush="{DynamicResource ThemeCardBorder}"
+                    BorderThickness="1">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="22" ShadowDepth="4" Opacity="0.32" Color="#000000"/>
+                </Border.Effect>
+                <StackPanel HorizontalAlignment="Center">
+                    <controls:ProgressRing IsActive="{Binding LoadingService.IsBusy}"
+                                           Width="42" Height="42"
+                                           Foreground="{DynamicResource ThemeAccentBrush}"/>
+                    <TextBlock Text="{Binding LoadingService.Message}"
+                               Foreground="{DynamicResource ThemeTextPrimary}"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               Margin="0 14 0 0"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 全局 Toast 通知浮层（支持 4 种位置与 5 种样式变体） -->
+        <ItemsControl Grid.Row="0" Grid.RowSpan="2"
+                      Panel.ZIndex="999"
+                      Margin="22 72 22 22"
+                      ItemsSource="{Binding ToastService.Toasts}">
+            <ItemsControl.Style>
+                <Style TargetType="ItemsControl">
+                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                    <Setter Property="VerticalAlignment" Value="Top"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ToastService.Position}" Value="TopCenter">
+                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                            <Setter Property="VerticalAlignment" Value="Top"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ToastService.Position}" Value="BottomRight">
+                            <Setter Property="HorizontalAlignment" Value="Right"/>
+                            <Setter Property="VerticalAlignment" Value="Bottom"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ToastService.Position}" Value="BottomCenter">
+                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                            <Setter Property="VerticalAlignment" Value="Bottom"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ItemsControl.Style>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border x:Name="ToastCard"
+                            Margin="0 0 0 10"
+                            MinWidth="260"
+                            MaxWidth="380"
+                            CornerRadius="6"
+                            BorderThickness="1"
+                            BorderBrush="{DynamicResource ThemeCardBorder}"
+                            Background="{DynamicResource ThemeCardBg}"
+                            SnapsToDevicePixels="True">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="SlideTransform" Y="-10"/>
+                        </Border.RenderTransform>
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.24" Color="#000000"/>
+                        </Border.Effect>
+                        <Border.Triggers>
+                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.22"/>
+                                        <DoubleAnimation Storyboard.TargetName="SlideTransform" Storyboard.TargetProperty="Y" From="-10" To="0" Duration="0:0:0.22"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </Border.Triggers>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 左侧状态色条（Standard / Actionable / Persistent 显示） -->
+                            <Border x:Name="LeftAccentBar"
+                                    Grid.Column="0"
+                                    Width="4"
+                                    CornerRadius="6 0 0 6"
+                                    Background="{Binding AccentHex}"/>
+
+                            <!-- 图标 -->
+                            <iconPacks:PackIconMaterial x:Name="ToastIcon"
+                                                        Grid.Column="1"
+                                                        Kind="{Binding IconKind}"
+                                                        Width="20" Height="20"
+                                                        Foreground="{Binding AccentHex}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="12 10 10 10"/>
+
+                            <!-- 标题与正文 -->
+                            <StackPanel x:Name="TextHost" Grid.Column="2" VerticalAlignment="Center" Margin="0 10 8 10">
+                                <DockPanel x:Name="TitleRow">
+                                    <TextBlock x:Name="TitleText"
+                                               Text="{Binding Title}"
+                                               Foreground="{DynamicResource ThemeTextPrimary}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="PersistentTag"
+                                               DockPanel.Dock="Right"
+                                               Text="常驻"
+                                               FontSize="10"
+                                               Foreground="{Binding AccentHex}"
+                                               Margin="8 0 0 0"
+                                               VerticalAlignment="Center"
+                                               Visibility="Collapsed"/>
+                                </DockPanel>
+                                <TextBlock x:Name="MessageText"
+                                           Text="{Binding Message}"
+                                           Foreground="{DynamicResource ThemeTextSecondary}"
+                                           FontSize="12"
+                                           Margin="0 2 0 0"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+
+                            <!-- 可选操作按钮（Actionable） -->
+                            <Button x:Name="ActionBtn"
+                                    Grid.Column="3"
+                                    Content="{Binding ActionText}"
+                                    Command="{Binding ActionCommand}"
+                                    VerticalAlignment="Center"
+                                    Height="26"
+                                    Padding="10 0"
+                                    Margin="0 0 6 0"
+                                    FontSize="11.5"
+                                    FontWeight="SemiBold"
+                                    Cursor="Hand"
+                                    Background="Transparent"
+                                    Foreground="{Binding AccentHex}"
+                                    BorderBrush="{Binding AccentHex}"
+                                    BorderThickness="1"
+                                    Visibility="Collapsed"/>
+
+                            <!-- 关闭按钮 -->
+                            <Button x:Name="CloseBtn"
+                                    Grid.Column="4"
+                                    Command="{Binding DismissCommand}"
+                                    Width="28" Height="28"
+                                    Margin="0 4 6 0"
+                                    VerticalAlignment="Top"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    ToolTip="关闭">
+                                <iconPacks:PackIconMaterial x:Name="CloseIcon" Kind="Close" Width="13" Height="13" Foreground="{DynamicResource ThemeTextMuted}"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding HasTitle}" Value="False">
+                            <Setter TargetName="TitleRow" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="MessageText" Property="Margin" Value="0"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding HasAction}" Value="True">
+                            <Setter TargetName="ActionBtn" Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsPersistent}" Value="True">
+                            <Setter TargetName="PersistentTag" Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ShowCloseButton}" Value="False">
+                            <Setter TargetName="CloseBtn" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <!-- Filled 实心彩色样式 -->
+                        <DataTrigger Binding="{Binding IsFilled}" Value="True">
+                            <Setter TargetName="ToastCard" Property="Background" Value="{Binding FilledBgHex}"/>
+                            <Setter TargetName="ToastCard" Property="BorderBrush" Value="{Binding FilledBgHex}"/>
+                            <Setter TargetName="LeftAccentBar" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="ToastIcon" Property="Foreground" Value="#ffffff"/>
+                            <Setter TargetName="TitleText" Property="Foreground" Value="#ffffff"/>
+                            <Setter TargetName="MessageText" Property="Foreground" Value="#f1f5f9"/>
+                            <Setter TargetName="CloseIcon" Property="Foreground" Value="#ffffff"/>
+                            <Setter TargetName="ActionBtn" Property="Foreground" Value="#ffffff"/>
+                            <Setter TargetName="ActionBtn" Property="BorderBrush" Value="#ffffff"/>
+                        </DataTrigger>
+                        <!-- CompactPill 轻提示胶囊样式 -->
+                        <DataTrigger Binding="{Binding IsCompact}" Value="True">
+                            <Setter TargetName="ToastCard" Property="CornerRadius" Value="20"/>
+                            <Setter TargetName="ToastCard" Property="MinWidth" Value="180"/>
+                            <Setter TargetName="LeftAccentBar" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="ToastIcon" Property="Width" Value="16"/>
+                            <Setter TargetName="ToastIcon" Property="Height" Value="16"/>
+                            <Setter TargetName="ToastIcon" Property="Margin" Value="14 8 8 8"/>
+                            <Setter TargetName="TextHost" Property="Margin" Value="0 8 16 8"/>
+                            <Setter TargetName="MessageText" Property="Foreground" Value="{DynamicResource ThemeTextPrimary}"/>
+                            <Setter TargetName="MessageText" Property="FontWeight" Value="SemiBold"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </Grid>
 </controls:MetroWindow>

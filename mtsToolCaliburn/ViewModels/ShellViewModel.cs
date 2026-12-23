@@ -20,6 +20,8 @@ namespace mtsToolCaliburn
 
         public NavigateBarViewModel NavBarItem { get; }
         public LoginUserCardViewModel LoginUserCardInfo { get; }
+        public IToastService ToastService { get; }
+        public ILoadingService LoadingService { get; }
 
         public Screen MainWindow
         {
@@ -46,17 +48,47 @@ namespace mtsToolCaliburn
 
         public GridLength NavBarColumnWidth
         {
-            get { return _isNavBarExpanded && !_isBigScreenFullScreen ? new GridLength(260) : new GridLength(0); }
+            get { return _isNavBarExpanded && !IsChromeHidden ? new GridLength(260) : new GridLength(0); }
         }
 
         public Visibility NavBarVisibility
         {
-            get { return _isNavBarExpanded && !_isBigScreenFullScreen ? Visibility.Visible : Visibility.Collapsed; }
+            get { return _isNavBarExpanded && !IsChromeHidden ? Visibility.Visible : Visibility.Collapsed; }
         }
 
+        private bool _isStandalonePageMode;
         private bool _isBigScreenFullScreen;
         private WindowState _previousWindowState = WindowState.Normal;
         private WindowStyle _previousWindowStyle = WindowStyle.SingleBorderWindow;
+
+        public bool IsChromeHidden
+        {
+            get { return _isBigScreenFullScreen || _isStandalonePageMode; }
+        }
+
+        public bool IsStandalonePageMode
+        {
+            get { return _isStandalonePageMode; }
+            private set
+            {
+                if (_isStandalonePageMode == value)
+                {
+                    return;
+                }
+                _isStandalonePageMode = value;
+                NotifyOfPropertyChange(() => IsStandalonePageMode);
+                NotifyOfPropertyChange(() => IsChromeHidden);
+                NotifyOfPropertyChange(() => TopBarRowHeight);
+                NotifyOfPropertyChange(() => TopBarVisibility);
+                NotifyOfPropertyChange(() => NavBarColumnWidth);
+                NotifyOfPropertyChange(() => NavBarVisibility);
+            }
+        }
+
+        public void SetStandalonePageMode(bool enable)
+        {
+            IsStandalonePageMode = enable;
+        }
 
         public bool IsBigScreenFullScreen
         {
@@ -70,6 +102,7 @@ namespace mtsToolCaliburn
 
                 _isBigScreenFullScreen = value;
                 NotifyOfPropertyChange(() => IsBigScreenFullScreen);
+                NotifyOfPropertyChange(() => IsChromeHidden);
                 NotifyOfPropertyChange(() => TopBarRowHeight);
                 NotifyOfPropertyChange(() => TopBarVisibility);
                 NotifyOfPropertyChange(() => NavBarColumnWidth);
@@ -79,12 +112,12 @@ namespace mtsToolCaliburn
 
         public GridLength TopBarRowHeight
         {
-            get { return _isBigScreenFullScreen ? new GridLength(0) : new GridLength(70); }
+            get { return IsChromeHidden ? new GridLength(0) : new GridLength(70); }
         }
 
         public Visibility TopBarVisibility
         {
-            get { return _isBigScreenFullScreen ? Visibility.Collapsed : Visibility.Visible; }
+            get { return IsChromeHidden ? Visibility.Collapsed : Visibility.Visible; }
         }
 
         public void ToggleBigScreenFullScreen()
@@ -167,12 +200,16 @@ namespace mtsToolCaliburn
             NavigateBarViewModel navBarItem,
             LoginUserCardViewModel loginUserCardInfo,
             IScreenFactory screenFactory,
-            IThemeService themeService)
+            IThemeService themeService,
+            IToastService toastService,
+            ILoadingService loadingService)
         {
             NavBarItem = navBarItem ?? throw new ArgumentNullException(nameof(navBarItem));
             LoginUserCardInfo = loginUserCardInfo ?? throw new ArgumentNullException(nameof(loginUserCardInfo));
             _screenFactory = screenFactory ?? throw new ArgumentNullException(nameof(screenFactory));
             _themeService = themeService ?? throw new ArgumentNullException(nameof(themeService));
+            ToastService = toastService ?? throw new ArgumentNullException(nameof(toastService));
+            LoadingService = loadingService ?? throw new ArgumentNullException(nameof(loadingService));
         }
 
         public bool IsIndustrialTheme
@@ -190,6 +227,54 @@ namespace mtsToolCaliburn
             _themeService.ToggleTheme();
             NotifyOfPropertyChange(() => IsIndustrialTheme);
             NotifyOfPropertyChange(() => ThemeToggleText);
+        }
+
+        private int _bellDemoIndex;
+
+        /// <summary>
+        /// 顶栏铃铛图标点击：在右下角弹出自定义交互式 Toast 演示通知。
+        /// </summary>
+        public void ShowBellNotification()
+        {
+            ToastService.Position = ToastPosition.BottomRight;
+
+            int index = _bellDemoIndex++ % 3;
+            if (index == 0)
+            {
+                ToastService.Show(
+                    "您有 3 条未读系统消息：1 号车间 PLC 节点巡检已全部通过。",
+                    "系统消息提醒",
+                    ToastType.Accent,
+                    ToastStyleVariant.Actionable,
+                    5000,
+                    "查看演示",
+                    () =>
+                    {
+                        var _ = NavigateToTargetAsync("Pages.ToastPageViewModel", true, "Toast", "Basic UI Elements");
+                    });
+            }
+            else if (index == 1)
+            {
+                ToastService.Show(
+                    "2 号绿色能源中心光伏逆变站发电效率提升至 96.8%。",
+                    "运行态推送",
+                    ToastType.Success,
+                    ToastStyleVariant.Actionable,
+                    5000,
+                    "标为已读",
+                    () => ToastService.Show("已标记为已读", null, ToastType.Success, ToastStyleVariant.CompactPill, 2000));
+            }
+            else
+            {
+                ToastService.Show(
+                    "边缘网关 GW-MQTT-02 延迟达到 185ms，建议检查网络链路。",
+                    "链路延迟预警",
+                    ToastType.Warning,
+                    ToastStyleVariant.Actionable,
+                    5500,
+                    "知道了",
+                    () => ToastService.Show("已忽略本次预警", null, ToastType.Info, ToastStyleVariant.CompactPill, 2000));
+            }
         }
 
         protected override async Task OnInitializedAsync(CancellationToken cancellationToken)
@@ -341,11 +426,18 @@ namespace mtsToolCaliburn
 
         private static bool IsInsideInteractiveControl(DependencyObject current, DependencyObject stopAt)
         {
-            while (current != null && !ReferenceEquals(current, stopAt))
+            while (current != null)
             {
+                if (ReferenceEquals(current, stopAt))
+                {
+                    // 沿视觉树正常回到顶栏本身，且途中未命中任何交互控件 -> 允许拖拽
+                    return false;
+                }
+
                 if (current is System.Windows.Controls.Primitives.ButtonBase
                     || current is TextBox
                     || current is ComboBox
+                    || current is System.Windows.Controls.Primitives.Popup
                     || !string.IsNullOrEmpty(Message.GetAttach(current)))
                 {
                     return true;
@@ -355,7 +447,9 @@ namespace mtsToolCaliburn
                     ? VisualTreeHelper.GetParent(current)
                     : LogicalTreeHelper.GetParent(current);
             }
-            return false;
+
+            // 未能在视觉树中回到顶栏本身（如点击来自 Popup 浮层经逻辑树冒泡），禁止触发窗体拖拽
+            return true;
         }
 
         public void WindowFullScreen()
