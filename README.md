@@ -124,7 +124,18 @@ mtsToolCaliburn/
 - Visual Studio 2022（勾选「.NET 桌面开发」工作负载）
 - .NET Framework 4.8 Developer Pack（如需 4.6.2 兼容环境，请切换 `net462` 分支）
 
-### 运行步骤
+### 通过 NuGet 项目模板新建项目（推荐）
+仓库已内置打包好的 `dotnet new` 模板包：[nupkg/MagicBird.PurpleWpf.Template.1.0.0.nupkg](nupkg/MagicBird.PurpleWpf.Template.1.0.0.nupkg)，完整参数与模块裁剪说明请见 [manual.md](manual.md)。
+
+```powershell
+# 1. 安装本地 NuGet 模板包
+dotnet new install ./nupkg/MagicBird.PurpleWpf.Template.1.0.0.nupkg
+
+# 2. 基于模板快速创建新项目（支持 -f net48 / net462 与 --theme Purple / Industrial）
+dotnet new mts-wpf -n MyApp -f net48 --theme Industrial
+```
+
+### 运行源码步骤
 1. 使用 Visual Studio 打开 `mtsToolCaliburn.sln`。
 2. 还原 NuGet 包（项目采用 `PackageReference`）。
 3. 将 `mtsToolCaliburn` 设为启动项目，按 `F5` 运行。
