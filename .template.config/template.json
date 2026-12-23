@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "http://json.schemastore.org/template",
   "author": "mtsToolCaliburn",
   "classifications": [
@@ -21,6 +21,41 @@
     "AA9C17EE-355A-40D0-949D-5557DC80896C"
   ],
   "symbols": {
+    "framework": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "net48",
+      "description": "目标 .NET Framework 框架版本（net48 或 net462）",
+      "choices": [
+        {
+          "choice": "net48",
+          "description": ".NET Framework 4.8（推荐）"
+        },
+        {
+          "choice": "net462",
+          "description": ".NET Framework 4.6.2（老旧工控机兼容）"
+        }
+      ]
+    },
+    "TargetFrameworkVer": {
+      "type": "generated",
+      "generator": "switch",
+      "replaces": "v4.6.2",
+      "parameters": {
+        "evaluator": "C++",
+        "datatype": "string",
+        "cases": [
+          {
+            "condition": "(framework == \"net48\")",
+            "value": "v4.8"
+          },
+          {
+            "condition": "(framework == \"net462\")",
+            "value": "v4.6.2"
+          }
+        ]
+      }
+    },
     "theme": {
       "type": "parameter",
       "datatype": "choice",
