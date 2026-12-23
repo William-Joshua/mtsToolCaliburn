@@ -39,10 +39,26 @@ namespace mtsToolCaliburn.Commons
             if ((bool)e.NewValue)
             {
                 scrollViewer.PreviewMouseWheel += OnPreviewMouseWheel;
+                scrollViewer.ScrollChanged += OnScrollChanged;
             }
             else
             {
                 scrollViewer.PreviewMouseWheel -= OnPreviewMouseWheel;
+                scrollViewer.ScrollChanged -= OnScrollChanged;
+            }
+        }
+
+        private static void OnScrollChanged(object sender, ScrollChangedEventArgs e)
+        {
+            if (System.Math.Abs(e.VerticalChange) < 0.01 && System.Math.Abs(e.HorizontalChange) < 0.01)
+            {
+                return;
+            }
+
+            ScrollViewer outer = sender as ScrollViewer;
+            if (outer != null)
+            {
+                CloseOpenComboBoxes(outer);
             }
         }
 
@@ -56,6 +72,12 @@ namespace mtsToolCaliburn.Commons
 
             DependencyObject source = e.OriginalSource as DependencyObject;
             if (source == null)
+            {
+                return;
+            }
+
+            // 鼠标位于 Popup 浮层（如 ComboBox 下拉菜单 / TreeView / 多列表格下拉）内时，不劫持滚轮滚动外层页面
+            if (IsInsideDetachedPopup(source, outer))
             {
                 return;
             }
@@ -74,6 +96,9 @@ namespace mtsToolCaliburn.Commons
                 return;
             }
 
+            // 即将滚动页面时，自动关闭当前展开的下拉框，避免 Popup 悬浮停留在原屏幕坐标
+            CloseOpenComboBoxes(outer);
+
             double targetOffset = outer.VerticalOffset - e.Delta;
             if (targetOffset < 0)
             {
@@ -86,6 +111,40 @@ namespace mtsToolCaliburn.Commons
 
             outer.ScrollToVerticalOffset(targetOffset);
             e.Handled = true;
+        }
+
+        private static bool IsInsideDetachedPopup(DependencyObject current, ScrollViewer outer)
+        {
+            while (current != null)
+            {
+                if (ReferenceEquals(current, outer))
+                {
+                    return false;
+                }
+                if (current is System.Windows.Controls.Primitives.Popup)
+                {
+                    return true;
+                }
+                current = GetParent(current);
+            }
+
+            // 未能沿视觉树回到 outer，说明事件源位于独立 Popup 浮层内
+            return true;
+        }
+
+        private static void CloseOpenComboBoxes(DependencyObject parent)
+        {
+            int count = VisualTreeHelper.GetChildrenCount(parent);
+            for (int i = 0; i < count; i++)
+            {
+                DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+                ComboBox comboBox = child as ComboBox;
+                if (comboBox != null && comboBox.IsDropDownOpen)
+                {
+                    comboBox.IsDropDownOpen = false;
+                }
+                CloseOpenComboBoxes(child);
+            }
         }
 
         private static ScrollViewer FindInnerScrollViewer(DependencyObject current, ScrollViewer outer)
@@ -127,7 +186,8 @@ namespace mtsToolCaliburn.Commons
                 string typeName = current.GetType().FullName;
                 if (typeName != null && (typeName.StartsWith("LiveChartsCore.SkiaSharpView.WPF.CartesianChart")
                     || typeName.StartsWith("LiveChartsCore.SkiaSharpView.WPF.GeoMap")
-                    || typeName.StartsWith("GMap.NET.WindowsPresentation.GMapControl")))
+                    || typeName.StartsWith("GMap.NET.WindowsPresentation.GMapControl")
+                    || typeName.StartsWith("Nodify.NodifyEditor")))
                 {
                     return true;
                 }
