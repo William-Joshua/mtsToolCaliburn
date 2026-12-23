@@ -511,6 +511,9 @@
                             <DataGridDetailsPresenter x:Name="PART_DetailsPresenter"
                                                       Grid.Row="1"
                                                       Grid.Column="1"
+                                                      HorizontalAlignment="Left"
+                                                      Width="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"
+                                                      MaxWidth="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"
                                                       SelectiveScrollingGrid.SelectiveScrollingOrientation="{Binding AreRowDetailsFrozen,
                                                                                                                      ConverterParameter={x:Static SelectiveScrollingOrientation.Vertical},
                                                                                                                      Converter={x:Static DataGrid.RowDetailsScrollingConverter},
