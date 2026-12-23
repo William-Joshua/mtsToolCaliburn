@@ -96,6 +96,7 @@ dotnet new mts-wpf -n MyCleanApp ^
 | 参数名 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `-n` / `--name` | `string` | 目录名 | 新项目名称（自动替换命名空间、文件名与程序集名） |
+| `-f` / `--framework` | `net48` \| `net462` | `net48` | 目标 `.NET Framework` 版本（自动替换 `.csproj` 与 `App.config` 中的 `v4.8` / `v4.6.2`） |
 | `--theme` | `Purple` \| `Industrial` | `Purple` | 默认启动主题（浅色紫 / 工业风深色） |
 | `--withCharts` | `bool` | `true` | 是否包含 `BaseChart`、`AdvancedChart`、`MapChart` 与自定义图表控件 |
 | `--withMap` | `bool` | `true` | 是否包含 `RealMap`（GMap.NET 高德地图）与 `GMap.NET.WinPresentation` 引用 |
@@ -117,10 +118,20 @@ dotnet new mts-wpf -n MyCleanApp ^
 
 ---
 
-## 六、关于分支与打包分发给团队
+## 六、打包为 NuGet 模板包 (`MagicBird.PurpleWpf.Template.nupkg`)
 
-- **按目标框架选分支安装**：
-  - 给 `.NET Framework 4.8` 项目建模板：先 `git checkout master`，再 `dotnet new install .`
-  - 给 `.NET Framework 4.6.2` 老旧工控机建模板：先 `git checkout net462`，再 `dotnet new install .`
-- **团队共享分发**：
-  - 可以把整个模板打包成一个 NuGet 模板包（`.nupkg`）上传到公司私有 NuGet 源，团队成员只需运行一次 `dotnet new install YourCompany.MtsWpf.Template` 即可全员共享。
+仓库根目录已提供打包项目 [MagicBird.PurpleWpf.Template.csproj](MagicBird.PurpleWpf.Template.csproj)，执行以下命令即可生成 `.nupkg`：
+
+```powershell
+# 打包生成 ./nupkg/MagicBird.PurpleWpf.Template.1.0.0.nupkg
+dotnet pack MagicBird.PurpleWpf.Template.csproj -o ./nupkg
+
+# 从 .nupkg 安装模板（团队成员拿到包后直接执行）
+dotnet new install ./nupkg/MagicBird.PurpleWpf.Template.1.0.0.nupkg
+
+# 使用模板分别生成 .NET 4.8 或 .NET 4.6.2 项目
+dotnet new mts-wpf -n MyApp48 -f net48 --theme Industrial
+dotnet new mts-wpf -n MyApp462 -f net462 --theme Purple
+```
+
+> 如需更新版本号，只需修改 `MagicBird.PurpleWpf.Template.csproj` 中的 `<PackageVersion>` 并重新 `dotnet pack`。
