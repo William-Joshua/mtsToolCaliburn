@@ -10,6 +10,7 @@ using mtsToolCaliburn.Repositories.Messaging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
@@ -28,6 +29,9 @@ namespace mtsToolCaliburn
 
         protected override void Configure()
         {
+            // .NET Framework 4.6.2 默认不启用 TLS 1.2，必须显式开启以确保 HTTPS WebAPI 与高德地图瓦片正常访问
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+
             _container = new SimpleContainer();
 
             ConfigureCoreServices();

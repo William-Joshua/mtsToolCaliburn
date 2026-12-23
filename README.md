@@ -1,6 +1,6 @@
 # mtsToolCaliburn
 
-基于 **WPF (.NET Framework 4.7.2)** + **Caliburn.Micro 5** + **MahApps.Metro 3** 的桌面后台管理组件库与工业级演示工作台，支持 **Purple（浅色紫）/ Industrial（深灰工业风）** 双主题实时切换，集成 **LiveCharts2**、**GMap.NET（高德地图）**、**AvalonEdit**、**Nodify**、**DataGridExtensions** 等开源免费（MIT/Apache）生态组件。
+基于 **WPF (.NET Framework 4.6.2)** + **Caliburn.Micro 5** + **MahApps.Metro 3** 的桌面后台管理组件库与工业级演示工作台，支持 **Purple（浅色紫）/ Industrial（深灰工业风）** 双主题实时切换，集成 **LiveCharts2**、**GMap.NET（高德地图）**、**AvalonEdit**、**DataGridExtensions** 等开源免费（MIT/Apache）生态组件。
 
 > 项目已完成 DI 依赖注入、`Repositories` 数据访问层、通用 DataTable 跨页/过滤/动态表头解耦、全套基础控件与工业组态演示。详细演进路线与剩余生产化任务请见 [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)。
 
@@ -10,7 +10,7 @@
 
 | 分类 | 包名 | 版本 | 协议 | 用途 |
 | :--- | :--- | :--- | :--- | :--- |
-| 目标框架 | .NET Framework | 4.7.2 | — | WPF 桌面客户端（C# 7.3） |
+| 目标框架 | .NET Framework | 4.6.2 | — | WPF 桌面客户端（C# 7.3，启动自动开启 TLS 1.2） |
 | MVVM 框架 | `Caliburn.Micro` / `Caliburn.Micro.Core` | 5.0.258 | MIT | 异步生命周期、约定式绑定、`SimpleContainer` DI |
 | UI 框架 | `MahApps.Metro` / `ControlzEx` | 3.0.0 / 7.0.4 | MIT | `MetroWindow`、主题引擎、Dialog、`NumericUpDown`、`ToggleSwitch` |
 | 图标库 | `MahApps.Metro.IconPacks` | 6.2.1 | MIT | 全 42 类矢量图标库与在线检索预览 |
@@ -18,7 +18,6 @@
 | 图表库 | `LiveChartsCore.SkiaSharpView.WPF` | 2.2.0 | MIT | 折线/柱状/条形/面积/饼图/仪表盘/热力/雷达/K线/地理地图等 |
 | 真实地图 | `GMap.NET.WinPresentation` | 2.1.7 | MIT | 高德矢量/卫星瓦片地图（免 Key 测试、缩放/钉标） |
 | 代码编辑器 | `AvalonEdit` | 6.3.0.90 | MIT | 原生 WPF 代码编辑内核（支持 `.md`/`.py`/`.cs`/`.json`/`.sql`/`.xml` 高亮与 `Ctrl+F`） |
-| 节点流编排 | `Nodify` | 6.5.0 | MIT | 无限画布节点拖拽、端口吸附连线、滚轮缩放与拓扑导出 |
 | WebAPI 客户端 | `RestSharp` | 114.1.0 | Apache-2.0 | 封装 RESTful WebAPI 请求（`RestApiClient`） |
 | JSON / SVG | `Newtonsoft.Json` / `SharpVectors` | 13.0.4 / 1.8.6 | MIT / BSD | 菜单/元件库配置序列化与 SVG 矢量渲染 |
 
@@ -85,7 +84,7 @@ mtsToolCaliburn/
   - `Code / MD Editor`（`AvalonEdit` + Python/Markdown/JSON/SQL/C#/XML 高亮 + Markdown 实时分屏预览）；
   - `SCADA Board`（`scadaPalette.json` 驱动的 6 类工业异形 + 自定义 `PathData` 元件库、网格吸附、热重载、PNG/JSON 导出）；
   - `Paint Board`（仿 Windows 附件画图板：画笔/荧光笔/橡皮擦/套索/直线/箭头/矩形/椭圆/撤销重做/底图标注/PNG 导出）；
-  - `Node Flow Editor`（基于 `Nodify` 的无限画布节点流与端口连线编排）。
+  - `Node Flow Editor`（原生 WPF 贝塞尔曲线节点流与端口连线编排，兼容 `.NET 4.6.2` 零外部依赖）。
 
 ---
 
@@ -118,7 +117,7 @@ mtsToolCaliburn/
 ### 环境要求
 - Windows 10 / 11
 - Visual Studio 2022（勾选「.NET 桌面开发」工作负载）
-- .NET Framework 4.7.2 Developer Pack
+- .NET Framework 4.6.2 Developer Pack（及以上）
 
 ### 运行步骤
 1. 使用 Visual Studio 打开 `mtsToolCaliburn.sln`。

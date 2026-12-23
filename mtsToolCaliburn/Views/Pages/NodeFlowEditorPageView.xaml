@@ -3,13 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:nodify="https://miroiu.github.io/nodify"
              xmlns:cal="http://www.caliburnproject.org"
+             xmlns:drawing="clr-namespace:mtsToolCaliburn.Commons.Drawing"
              mc:Ignorable="d"
              d:DesignHeight="720" d:DesignWidth="1080">
     <UserControl.Resources>
-        <!-- 无限网格画布底纹 -->
-        <DrawingBrush x:Key="NodifyGridBrush" TileMode="Tile" Viewport="0,0,24,24" ViewportUnits="Absolute">
+        <DrawingBrush x:Key="FlowGridBrush" TileMode="Tile" Viewport="0,0,24,24" ViewportUnits="Absolute">
             <DrawingBrush.Drawing>
                 <GeometryDrawing Brush="Transparent">
                     <GeometryDrawing.Geometry>
@@ -28,15 +27,15 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="560"/>
+                <RowDefinition Height="550"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- 顶部标题栏 -->
             <DockPanel Grid.Row="0" Margin="0 0 0 10">
                 <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
-                    <Label Style="{StaticResource card-title}" Content="Node Flow Editor · 节点流与组态连线编排 (Nodify MIT)" Padding="0"/>
-                    <Label Style="{StaticResource card-description}" Content="基于 Nodify 6.5.0 原生 MVVM 无限画布：支持节点拖拽、端口吸附连线、滚轮缩放、右键平移与拓扑导出" Padding="0 3 0 0"/>
+                    <Label Style="{StaticResource card-title}" Content="Node Flow Editor · 节点流与组态连线编排 (原生 WPF · 兼容 net462)" Padding="0"/>
+                    <Label Style="{StaticResource card-description}" Content="支持节点自由拖拽、实时贝塞尔曲线连线、端口点击连线/右键断开、缩放与导出拓扑 JSON" Padding="0 3 0 0"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -47,7 +46,7 @@
                 </StackPanel>
             </DockPanel>
 
-            <!-- 添加节点工具栏 -->
+            <!-- 添加节点与缩放工具栏 -->
             <Border Grid.Row="1"
                     Background="{DynamicResource ThemeSurfaceBg}"
                     BorderBrush="{DynamicResource ThemeCardBorder}"
@@ -66,83 +65,152 @@
                                 cal:Message.Attach="[Event Click] = [Action AddActionNode()]"/>
                     </StackPanel>
 
-                    <Button DockPanel.Dock="Right" Style="{StaticResource btn-outline-danger}" Content="清空所有连线" Height="28" Padding="12 0" FontSize="12"
-                            cal:Message.Attach="[Event Click] = [Action ClearConnections()]"/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="缩放：" Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12" VerticalAlignment="Center" Margin="0 0 4 0"/>
+                        <Slider Minimum="0.6" Maximum="1.6" Value="{Binding Zoom}" Width="90" VerticalAlignment="Center" Margin="0 0 12 0"/>
+                        <Button Style="{StaticResource btn-outline-danger}" Content="清空所有连线" Height="28" Padding="12 0" FontSize="12"
+                                cal:Message.Attach="[Event Click] = [Action ClearConnections()]"/>
+                    </StackPanel>
                 </DockPanel>
             </Border>
 
-            <!-- Nodify 无限画布 -->
+            <!-- 原生 WPF 网格节点流画布 -->
             <Border Grid.Row="2"
                     Background="#141920"
                     BorderBrush="{DynamicResource ThemeCardBorder}"
                     BorderThickness="1"
                     CornerRadius="4"
                     ClipToBounds="True">
-                <nodify:NodifyEditor Background="{StaticResource NodifyGridBrush}"
-                                     ItemsSource="{Binding Nodes}"
-                                     Connections="{Binding Connections}"
-                                     PendingConnection="{Binding PendingConnection}"
-                                     DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
-                                     ViewportZoom="{Binding Zoom, Mode=TwoWay}"
-                                     GridCellSize="24">
-                    <nodify:NodifyEditor.ItemContainerStyle>
-                        <Style TargetType="{x:Type nodify:ItemContainer}">
-                            <Setter Property="Location" Value="{Binding Location}"/>
-                        </Style>
-                    </nodify:NodifyEditor.ItemContainerStyle>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                    <Grid Width="1400" Height="900" Background="{StaticResource FlowGridBrush}">
+                        <Grid.LayoutTransform>
+                            <ScaleTransform ScaleX="{Binding Zoom}" ScaleY="{Binding Zoom}"/>
+                        </Grid.LayoutTransform>
 
-                    <nodify:NodifyEditor.ConnectionTemplate>
-                        <DataTemplate>
-                            <nodify:Connection Source="{Binding Source.Anchor}"
-                                               Target="{Binding Target.Anchor}"
-                                               Stroke="#00e5ff"
-                                               StrokeThickness="2.2"
-                                               ArrowEnds="End"
-                                               Spacing="0"/>
-                        </DataTemplate>
-                    </nodify:NodifyEditor.ConnectionTemplate>
+                        <!-- 1. 贝塞尔连线层 -->
+                        <ItemsControl ItemsSource="{Binding Connections}" IsHitTestVisible="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Path Data="{Binding PathData}"
+                                          Stroke="#00e5ff"
+                                          StrokeThickness="2.2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-                    <nodify:NodifyEditor.PendingConnectionTemplate>
-                        <DataTemplate>
-                            <nodify:PendingConnection StartedCommand="{Binding StartCommand}"
-                                                      CompletedCommand="{Binding FinishCommand}"
-                                                      AllowOnlyConnectors="True"
-                                                      Stroke="#f59e0b"
-                                                      StrokeThickness="2.2"/>
-                        </DataTemplate>
-                    </nodify:NodifyEditor.PendingConnectionTemplate>
+                        <!-- 2. 可拖拽节点层 -->
+                        <ItemsControl ItemsSource="{Binding Nodes}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="Canvas.Left" Value="{Binding X, Mode=TwoWay}"/>
+                                    <Setter Property="Canvas.Top" Value="{Binding Y, Mode=TwoWay}"/>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="204"
+                                            Background="#1c232e"
+                                            BorderBrush="#344356"
+                                            BorderThickness="1.5"
+                                            CornerRadius="6"
+                                            SnapsToDevicePixels="True">
+                                        <Border.Effect>
+                                            <DropShadowEffect BlurRadius="12" ShadowDepth="3" Opacity="0.3" Color="#000000"/>
+                                        </Border.Effect>
+                                        <StackPanel>
+                                            <!-- 节点顶部标题栏（可拖拽 Thumb） -->
+                                            <Thumb Height="32" Cursor="SizeAll"
+                                                   drawing:ScadaCanvasBehavior.ThumbDragHost="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                                <Thumb.Template>
+                                                    <ControlTemplate TargetType="Thumb">
+                                                        <Border Background="{Binding HeaderColorHex}" CornerRadius="5 5 0 0" Padding="10 0">
+                                                            <TextBlock Text="{Binding Title}"
+                                                                       Foreground="#ffffff"
+                                                                       FontSize="12"
+                                                                       FontWeight="SemiBold"
+                                                                       VerticalAlignment="Center"
+                                                                       TextTrimming="CharacterEllipsis"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Thumb.Template>
+                                            </Thumb>
 
-                    <nodify:NodifyEditor.ItemTemplate>
-                        <DataTemplate>
-                            <nodify:Node Header="{Binding Title}"
-                                         Input="{Binding Inputs}"
-                                         Output="{Binding Outputs}"
-                                         Background="#1c232e"
-                                         Foreground="#e6edf3"
-                                         BorderBrush="#344356"
-                                         HeaderBrush="{Binding HeaderColorHex}">
-                                <nodify:Node.InputConnectorTemplate>
-                                    <DataTemplate>
-                                        <nodify:NodeInput Header="{Binding Title}"
-                                                          Foreground="#cbd5e1"
-                                                          BorderBrush="#00e5ff"
-                                                          IsConnected="{Binding IsConnected}"
-                                                          Anchor="{Binding Anchor, Mode=OneWayToSource}"/>
-                                    </DataTemplate>
-                                </nodify:Node.InputConnectorTemplate>
-                                <nodify:Node.OutputConnectorTemplate>
-                                    <DataTemplate>
-                                        <nodify:NodeOutput Header="{Binding Title}"
-                                                           Foreground="#cbd5e1"
-                                                           BorderBrush="#1bcfb4"
-                                                           IsConnected="{Binding IsConnected}"
-                                                           Anchor="{Binding Anchor, Mode=OneWayToSource}"/>
-                                    </DataTemplate>
-                                </nodify:Node.OutputConnectorTemplate>
-                            </nodify:Node>
-                        </DataTemplate>
-                    </nodify:NodifyEditor.ItemTemplate>
-                </nodify:NodifyEditor>
+                                            <!-- 端口区：左侧输入 / 右侧输出 -->
+                                            <Grid Margin="0 4 0 6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <!-- 输入端口列 -->
+                                                <ItemsControl Grid.Column="0" ItemsSource="{Binding Inputs}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Orientation="Horizontal" Height="26" VerticalAlignment="Center" Cursor="Hand"
+                                                                        Background="Transparent"
+                                                                        ToolTip="左键点击连接 / 右键断开"
+                                                                        cal:Message.Attach="[Event MouseLeftButtonDown] = [Action ClickConnector($dataContext)]; [Event MouseRightButtonDown] = [Action DisconnectConnector($dataContext)]">
+                                                                <Ellipse x:Name="PortDot" Width="10" Height="10" Margin="-5 0 6 0"
+                                                                         Stroke="#00e5ff" StrokeThickness="2" Fill="#141920"/>
+                                                                <TextBlock Text="{Binding Title}" Foreground="#cbd5e1" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                            </StackPanel>
+                                                            <DataTemplate.Triggers>
+                                                                <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                                    <Setter TargetName="PortDot" Property="Fill" Value="#00e5ff"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsPendingSource}" Value="True">
+                                                                    <Setter TargetName="PortDot" Property="Fill" Value="#f59e0b"/>
+                                                                    <Setter TargetName="PortDot" Property="Stroke" Value="#f59e0b"/>
+                                                                </DataTrigger>
+                                                            </DataTemplate.Triggers>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <!-- 输出端口列 -->
+                                                <ItemsControl Grid.Column="1" ItemsSource="{Binding Outputs}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Height="26" VerticalAlignment="Center" Cursor="Hand"
+                                                                        Background="Transparent"
+                                                                        ToolTip="左键点击连接 / 右键断开"
+                                                                        cal:Message.Attach="[Event MouseLeftButtonDown] = [Action ClickConnector($dataContext)]; [Event MouseRightButtonDown] = [Action DisconnectConnector($dataContext)]">
+                                                                <TextBlock Text="{Binding Title}" Foreground="#cbd5e1" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                                <Ellipse x:Name="PortDot" Width="10" Height="10" Margin="6 0 -5 0"
+                                                                         Stroke="#1bcfb4" StrokeThickness="2" Fill="#141920"/>
+                                                            </StackPanel>
+                                                            <DataTemplate.Triggers>
+                                                                <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                                    <Setter TargetName="PortDot" Property="Fill" Value="#1bcfb4"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsPendingSource}" Value="True">
+                                                                    <Setter TargetName="PortDot" Property="Fill" Value="#f59e0b"/>
+                                                                    <Setter TargetName="PortDot" Property="Stroke" Value="#f59e0b"/>
+                                                                </DataTrigger>
+                                                            </DataTemplate.Triggers>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </ScrollViewer>
             </Border>
 
             <!-- 底部状态提示 -->
