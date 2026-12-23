@@ -1,0 +1,382 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.TabPaginationPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:cal="http://www.caliburnproject.org"
+             xmlns:commons="clr-namespace:mtsToolCaliburn.Commons"
+             mc:Ignorable="d"
+             d:DesignHeight="1040" d:DesignWidth="1060">
+    <UserControl.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondary}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="2 10 0 4"/>
+        </Style>
+
+        <!-- 样式 1：底部下划线 TabItem -->
+        <Style x:Key="UnderlineTabItem" TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondary}"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16 10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabRoot"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="0 0 0 2"
+                                Padding="{TemplateBinding Padding}"
+                                Margin="0 0 6 0">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}"/>
+                                <Setter TargetName="TabRoot" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 样式 2：卡片/胶囊动态 TabItem -->
+        <Style x:Key="CardDynamicTabItem" TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondary}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="CardTab"
+                                Background="{DynamicResource ThemeSurfaceBg}"
+                                BorderBrush="{DynamicResource ThemeCardBorder}"
+                                BorderThickness="1 1 1 0"
+                                CornerRadius="5 5 0 0"
+                                Padding="12 7 8 7"
+                                Margin="0 0 4 0">
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}"/>
+                                <Setter TargetName="CardTab" Property="Background" Value="{DynamicResource ThemeCardBg}"/>
+                                <Setter TargetName="CardTab" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 样式 3：左侧竖向导航 TabItem -->
+        <Style x:Key="VerticalTabItem" TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondary}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="VertTab"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="3 0 0 0"
+                                Padding="14 11"
+                                Margin="0 2">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="VertTab" Property="Background" Value="{DynamicResource ThemeHoverBg}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}"/>
+                                <Setter TargetName="VertTab" Property="Background" Value="{DynamicResource ThemeHoverBg}"/>
+                                <Setter TargetName="VertTab" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- 卡片 1：底部下划线 Tab 分页表单（带上下页切换与汇总提交） -->
+        <Border Style="{StaticResource container}" Margin="0 0 0 16">
+            <StackPanel Margin="16">
+                <DockPanel Margin="0 0 0 6">
+                    <StackPanel DockPanel.Dock="Left">
+                        <Label Style="{StaticResource card-title}" Content="1. 下划线 Tab 分页表单 (Underline Tabs)" Padding="0"/>
+                        <Label Style="{StaticResource card-description}" Content="将长表单按业务模块拆分为多个 Tab 页，支持点击标签或底部「上一页 / 下一页」切换" Padding="0 4 0 0"/>
+                    </StackPanel>
+                    <Border DockPanel.Dock="Right"
+                            Background="{DynamicResource ThemeSurfaceBg}"
+                            BorderBrush="{DynamicResource ThemeCardBorder}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="12 4"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="{Binding FormTabProgressText}" Foreground="{DynamicResource ThemeAccentBrush}" FontSize="12" FontWeight="SemiBold"/>
+                    </Border>
+                </DockPanel>
+
+                <TabControl SelectedIndex="{Binding ActiveFormTabIndex, Mode=TwoWay}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ItemContainerStyle="{StaticResource UnderlineTabItem}">
+                    <!-- Tab 1 -->
+                    <TabItem Header="1. 基本信息">
+                        <Border BorderBrush="{DynamicResource ThemeCardBorder}" BorderThickness="0 1 0 0" Padding="4 14 4 8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="项目名称"/>
+                                    <TextBox Style="{StaticResource textbox-primary}" Text="{Binding ProjectName, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="负责人"/>
+                                    <TextBox Style="{StaticResource textbox-icon}"
+                                             commons:TextBoxAssist.LeadingIcon="AccountOutline"
+                                             Text="{Binding OwnerName, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </TabItem>
+
+                    <!-- Tab 2 -->
+                    <TabItem Header="2. 网络与接口">
+                        <Border BorderBrush="{DynamicResource ThemeCardBorder}" BorderThickness="0 1 0 0" Padding="4 14 4 8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.6*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="0.8*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="API 采集端点"/>
+                                    <TextBox Style="{StaticResource textbox-primary}" Text="{Binding ApiEndpoint, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="超时时间"/>
+                                    <TextBox Style="{StaticResource textbox-numeric}"
+                                             commons:TextBoxAssist.TrailingText="ms"
+                                             Text="{Binding TimeoutMs, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4" VerticalAlignment="Bottom" Margin="0 0 0 6">
+                                    <ToggleButton Style="{StaticResource toggle-switch-success}" Content="断线自动重试" IsChecked="{Binding EnableAutoRetry}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </TabItem>
+
+                    <!-- Tab 3 -->
+                    <TabItem Header="3. 告警策略">
+                        <Border BorderBrush="{DynamicResource ThemeCardBorder}" BorderThickness="0 1 0 0" Padding="4 14 4 8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <StackPanel Width="220" Margin="0 0 24 0">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="温度预警上限"/>
+                                    <TextBox Style="{StaticResource textbox-numeric}"
+                                             commons:TextBoxAssist.TrailingText="℃"
+                                             Text="{Binding TempLimit, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <ToggleButton Style="{StaticResource toggle-switch-primary}"
+                                              Content="触发时发送邮件通知"
+                                              IsChecked="{Binding EnableEmailNotify}"
+                                              VerticalAlignment="Bottom"
+                                              Margin="0 0 0 6"/>
+                            </StackPanel>
+                        </Border>
+                    </TabItem>
+
+                    <!-- Tab 4 -->
+                    <TabItem Header="4. 汇总与提交">
+                        <Border BorderBrush="{DynamicResource ThemeCardBorder}" BorderThickness="0 1 0 0" Padding="4 14 4 8">
+                            <Border Background="{DynamicResource ThemeSurfaceBg}"
+                                    BorderBrush="{DynamicResource ThemeCardBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="12 10">
+                                <TextBlock Text="{Binding FormSummaryText}"
+                                           Foreground="{DynamicResource ThemeTextPrimary}"
+                                           FontSize="12.5"
+                                           LineHeight="22"
+                                           TextWrapping="Wrap"/>
+                            </Border>
+                        </Border>
+                    </TabItem>
+                </TabControl>
+
+                <!-- 底部 Tab 翻页按钮 -->
+                <DockPanel Margin="4 12 4 0">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                        <Button Style="{StaticResource btn-outline-secondary}" Content="上一页" Height="32" Padding="14 0" Margin="0 0 8 0"
+                                IsEnabled="{Binding CanPreviousFormTab}"
+                                cal:Message.Attach="[Event Click] = [Action PreviousFormTab()]"/>
+                        <Button Style="{StaticResource btn-outline-primary}" Content="下一页" Height="32" Padding="14 0"
+                                IsEnabled="{Binding CanNextFormTab}"
+                                cal:Message.Attach="[Event Click] = [Action NextFormTab()]"/>
+                    </StackPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource btn-gradient-primary}" Content="提交配置" Height="32" Padding="18 0"
+                            cal:Message.Attach="[Event Click] = [Action SubmitTabbedForm()]"/>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- 中部双列：动态可增删工作台 Tab + 左侧竖向设置 Tab -->
+        <Grid Margin="0 0 0 16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.1*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="0.9*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 卡片 2：动态可增删工作台 Tab -->
+            <Border Grid.Column="0" Style="{StaticResource container}">
+                <StackPanel Margin="16">
+                    <DockPanel Margin="0 0 0 10">
+                        <StackPanel DockPanel.Dock="Left">
+                            <Label Style="{StaticResource card-title}" Content="2. 动态可增删标签页 (Closable Tabs)" Padding="0"/>
+                            <Label Style="{StaticResource card-description}" Content="支持「+ 新建标签」与点击「×」关闭单个标签" Padding="0 4 0 0"/>
+                        </StackPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource btn-outline-primary}" Content="+ 新建标签" Height="30" Padding="12 0" VerticalAlignment="Center"
+                                cal:Message.Attach="[Event Click] = [Action AddDynamicTab()]"/>
+                    </DockPanel>
+
+                    <TabControl ItemsSource="{Binding DynamicTabs}"
+                                SelectedItem="{Binding SelectedDynamicTab, Mode=TwoWay}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                ItemContainerStyle="{StaticResource CardDynamicTabItem}">
+                        <TabControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                                    <Border Background="{DynamicResource ThemeHoverBg}" CornerRadius="8" Padding="6 1" Margin="6 0 4 0">
+                                        <TextBlock Text="{Binding Badge}" FontSize="10" Foreground="{DynamicResource ThemeAccentBrush}"/>
+                                    </Border>
+                                    <Button Background="Transparent" BorderThickness="0" Cursor="Hand" Padding="2"
+                                            ToolTip="关闭此标签"
+                                            cal:Message.Attach="[Event Click] = [Action CloseDynamicTab($dataContext)]">
+                                        <iconPacks:PackIconMaterial Kind="Close" Width="11" Height="11" Foreground="{DynamicResource ThemeTextMuted}"/>
+                                    </Button>
+                                </StackPanel>
+                            </DataTemplate>
+                        </TabControl.ItemTemplate>
+                        <TabControl.ContentTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource ThemeSurfaceBg}"
+                                        BorderBrush="{DynamicResource ThemeCardBorder}"
+                                        BorderThickness="1"
+                                        CornerRadius="0 4 4 4"
+                                        Padding="14">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Description}" Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12.5" TextWrapping="Wrap"/>
+                                        <TextBlock Text="标签页独立备注（切换标签不丢失）：" Foreground="{DynamicResource ThemeTextMuted}" FontSize="11.5" Margin="0 10 0 4"/>
+                                        <TextBox Style="{StaticResource textbox-primary}" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </TabControl.ContentTemplate>
+                    </TabControl>
+                </StackPanel>
+            </Border>
+
+            <!-- 卡片 3：左侧竖向设置 Tab -->
+            <Border Grid.Column="2" Style="{StaticResource container}">
+                <StackPanel Margin="16">
+                    <Label Style="{StaticResource card-title}" Content="3. 左侧竖向 Tab (Vertical Tabs)" Padding="0"/>
+                    <Label Style="{StaticResource card-description}" Content="适合系统设置中心、参数分组面板" Padding="0 4 0 10"/>
+
+                    <TabControl TabStripPlacement="Left"
+                                Height="175"
+                                Background="Transparent"
+                                BorderBrush="{DynamicResource ThemeCardBorder}"
+                                BorderThickness="1"
+                                ItemContainerStyle="{StaticResource VerticalTabItem}">
+                        <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="CogOutline" Width="14" Height="14" VerticalAlignment="Center" Margin="0 0 8 0"/>
+                                    <TextBlock Text="常规设置" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <StackPanel Margin="16 12">
+                                <TextBlock Text="启动与界面行为" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" Margin="0 0 0 8"/>
+                                <ToggleButton Style="{StaticResource toggle-switch-primary}" Content="开机自动启动工作台" IsChecked="True" Margin="0 0 0 10"/>
+                                <ToggleButton Style="{StaticResource toggle-switch-success}" Content="记住上次退出时的窗口尺寸" IsChecked="True"/>
+                            </StackPanel>
+                        </TabItem>
+                        <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="LanConnect" Width="14" Height="14" VerticalAlignment="Center" Margin="0 0 8 0"/>
+                                    <TextBlock Text="采集周期" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <StackPanel Margin="16 12">
+                                <TextBlock Text="默认轮询间隔" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" Margin="0 0 0 8"/>
+                                <TextBox Style="{StaticResource textbox-numeric}" Text="1000" commons:TextBoxAssist.TrailingText="ms" Width="180" HorizontalAlignment="Left"/>
+                            </StackPanel>
+                        </TabItem>
+                        <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="ShieldCheckOutline" Width="14" Height="14" VerticalAlignment="Center" Margin="0 0 8 0"/>
+                                    <TextBlock Text="安全审计" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <StackPanel Margin="16 12">
+                                <TextBlock Text="操作审计策略" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" Margin="0 0 0 8"/>
+                                <ToggleButton Style="{StaticResource toggle-switch-warning}" Content="记录所有参数修改日志" IsChecked="True" Margin="0 0 0 10"/>
+                                <ToggleButton Style="{StaticResource toggle-switch-danger}" Content="高危操作需要二次确认" IsChecked="True"/>
+                            </StackPanel>
+                        </TabItem>
+                    </TabControl>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 卡片 4：页码分页器 + 快速跳转 -->
+        <Border Style="{StaticResource container}">
+            <StackPanel Margin="16">
+                <DockPanel Margin="0 0 0 10">
+                    <StackPanel DockPanel.Dock="Left">
+                        <Label Style="{StaticResource card-title}" Content="4. 页码分页器与快速跳转 (Pagination)" Padding="0"/>
+                        <TextBlock Text="{Binding DemoPaginationSummary}" Foreground="{DynamicResource ThemeAccentBrush}" FontSize="12.5" FontWeight="SemiBold" Margin="0 4 0 0"/>
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="跳至第" Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12.5" VerticalAlignment="Center" Margin="0 0 6 0"/>
+                        <TextBox Style="{StaticResource textbox-numeric}"
+                                 Width="58" Height="30"
+                                 Text="{Binding JumpPageInput, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="页" Foreground="{DynamicResource ThemeTextSecondary}" FontSize="12.5" VerticalAlignment="Center" Margin="6 0 10 0"/>
+                        <Button Style="{StaticResource btn-outline-primary}" Content="跳转" Height="30" Padding="14 0"
+                                cal:Message.Attach="[Event Click] = [Action JumpToPage()]"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- 复用全局 PaginationBar 组件 -->
+                <ContentControl cal:View.Model="{Binding DemoPagination}"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,114 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.ValidationFormPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+             xmlns:cal="http://www.caliburnproject.org"
+             xmlns:commons="clr-namespace:mtsToolCaliburn.Commons"
+             mc:Ignorable="d"
+             d:DesignHeight="720" d:DesignWidth="1060">
+    <UserControl.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondary}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="2 10 0 4"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.25*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="0.75*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧：基于 INotifyDataErrorInfo (ValidatableScreenBase) 的统一表单校验 -->
+        <Border Grid.Column="0" Style="{StaticResource container}">
+            <StackPanel Margin="16">
+                <Label Style="{StaticResource card-title}" Content="INotifyDataErrorInfo 统一表单校验 + 配置持久化" Padding="0"/>
+                <Label Style="{StaticResource card-description}" Content="继承 ValidatableScreenBase 声明必填/正则/数值范围规则，错误直接在输入框下方高亮，零弹窗打断" Padding="0 4 0 8"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="WebAPI 基础地址（必填 + http/https 正则 · 持久化到 appsettings.json）"/>
+                <TextBox Style="{StaticResource textbox-validation}"
+                         commons:TextBoxAssist.LeadingIcon="Web"
+                         mah:TextBoxHelper.Watermark="https://api.example.com/v1"
+                         Text="{Binding ApiBaseUrl, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="MQ 消息队列地址（必填 + tcp/ssl/ws 正则 · 持久化到 appsettings.json）"/>
+                <TextBox Style="{StaticResource textbox-validation}"
+                         commons:TextBoxAssist.LeadingIcon="LanConnect"
+                         mah:TextBoxHelper.Watermark="tcp://127.0.0.1:1883"
+                         Text="{Binding MqBrokerUrl, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="本地服务端口（整数范围 1024 ~ 65535）"/>
+                        <TextBox Style="{StaticResource textbox-validation}"
+                                 commons:TextBoxAssist.LeadingIcon="Ethernet"
+                                 Text="{Binding ServicePort, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="告警温度阈值（浮点范围 0.0 ~ 120.0）"/>
+                        <TextBox Style="{StaticResource textbox-validation}"
+                                 commons:TextBoxAssist.LeadingIcon="Thermometer"
+                                 Text="{Binding AlertThreshold, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="运维告警邮箱（邮箱正则校验）"/>
+                <TextBox Style="{StaticResource textbox-validation}"
+                         commons:TextBoxAssist.LeadingIcon="EmailOutline"
+                         Text="{Binding ContactEmail, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+
+                <WrapPanel Margin="2 16 0 0">
+                    <Button Style="{StaticResource btn-gradient-primary}" Content="校验并保存到 appsettings.json" Height="36" Padding="16 0" Margin="0 0 8 8"
+                            cal:Message.Attach="[Event Click] = [Action SaveSettingsAsync()]"/>
+                    <Button Style="{StaticResource btn-outline-danger}" Content="填充错误数据演示" Height="36" Padding="14 0" Margin="0 0 8 8"
+                            cal:Message.Attach="[Event Click] = [Action FillInvalidSample()]"/>
+                    <Button Style="{StaticResource btn-outline-secondary}" Content="重置" Height="36" Padding="14 0" Margin="0 0 8 8"
+                            cal:Message.Attach="[Event Click] = [Action ResetValidSample()]"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- 右侧：工程底座体验卡片（全局 Loading / 本地滚动日志 / 全局异常兜底） -->
+        <Border Grid.Column="2" Style="{StaticResource container}" VerticalAlignment="Top">
+            <StackPanel Margin="16">
+                <Label Style="{StaticResource card-title}" Content="工程底座能力联调" Padding="0"/>
+                <Label Style="{StaticResource card-description}" Content="实时验证 Loading 遮罩、滚动日志与全局防闪退兜底" Padding="0 4 0 12"/>
+
+                <Button Style="{StaticResource btn-outline-primary}" Content="测试全局 Loading 遮罩 (2 秒)" Height="36" Margin="0 0 0 10"
+                        cal:Message.Attach="[Event Click] = [Action TestGlobalLoadingAsync()]"/>
+
+                <Button Style="{StaticResource btn-outline-success}" Content="写入一条本地滚动日志" Height="36" Margin="0 0 0 10"
+                        cal:Message.Attach="[Event Click] = [Action WriteTestLog()]"/>
+
+                <Button Style="{StaticResource btn-outline-danger}" Content="模拟 UI 异常（验证不闪退兜底）" Height="36" Margin="0 0 0 16"
+                        cal:Message.Attach="[Event Click] = [Action TriggerTestUnhandledException()]"/>
+
+                <Border Background="{DynamicResource ThemeSurfaceBg}"
+                        BorderBrush="{DynamicResource ThemeCardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="10">
+                    <StackPanel>
+                        <TextBlock Text="配置文件路径 (IConfigService)" Foreground="{DynamicResource ThemeTextMuted}" FontSize="11" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding ConfigFilePath}" Foreground="{DynamicResource ThemeTextSecondary}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" Margin="0 2 0 10"/>
+
+                        <TextBlock Text="当日日志路径 (ILogService)" Foreground="{DynamicResource ThemeTextMuted}" FontSize="11" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding CurrentLogFilePath}" Foreground="{DynamicResource ThemeTextSecondary}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" Margin="0 2 0 0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

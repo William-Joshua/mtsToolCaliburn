@@ -1,0 +1,210 @@
+<UserControl x:Class="mtsToolCaliburn.Views.Pages.MultiSelectTablePageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:cal="http://www.caliburnproject.org"
+             mc:Ignorable="d"
+             d:DesignHeight="820" d:DesignWidth="1060">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 上半部分：跨页多选表格主卡片 -->
+        <Border Grid.Row="0" Style="{StaticResource container}" Margin="0 0 0 16">
+            <Grid Margin="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- 顶部标题 + 跨页选中统计与操作按钮 -->
+                <DockPanel Grid.Row="0" Margin="0 0 0 10">
+                    <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                        <Label Style="{StaticResource card-title}" Content="MultiSelect Table · 跨页多选表格" Padding="0"/>
+                        <TextBlock Text="{Binding SelectionStatusText}"
+                                   Foreground="{DynamicResource ThemeAccentBrush}"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Margin="0 4 0 0"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Style="{StaticResource btn-gradient-primary}"
+                                Content="获取选中行数据"
+                                Height="34" Padding="16 0" Margin="0 0 8 0"
+                                cal:Message.Attach="[Event Click] = [Action ExtractSelectedRows()]"/>
+                        <Button Style="{StaticResource btn-outline-primary}"
+                                Content="全选所有页"
+                                Height="34" Padding="14 0" Margin="0 0 8 0"
+                                cal:Message.Attach="[Event Click] = [Action SelectAllPages()]"/>
+                        <Button Style="{StaticResource btn-outline-danger}"
+                                Content="清空全部选中"
+                                Height="34" Padding="14 0"
+                                IsEnabled="{Binding HasSelectedItems}"
+                                cal:Message.Attach="[Event Click] = [Action ClearAllSelection()]"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- 复用过滤栏组件（每页条数 + 关键字搜索，搜索/翻页均保持跨页选中记忆） -->
+                <ContentControl Grid.Row="1" cal:View.Model="{Binding FilterBar}"/>
+
+                <!-- 多选 DataGrid（与 BasicTable / DataTable 保持完全一致的 table-primary + table-primary-hearder 风格） -->
+                <DataGrid Grid.Row="2"
+                          Margin="0 8"
+                          Style="{StaticResource table-primary}"
+                          ColumnHeaderStyle="{StaticResource table-primary-hearder}"
+                          ItemsSource="{Binding PageRows}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True"
+                          GridLinesVisibility="None">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                            <Setter Property="Background" Value="{DynamicResource ThemeTableRowBg}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource ThemeHoverBg}"/>
+                                </Trigger>
+                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource ThemeHoverBg}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <!-- 首列：三态全选表头 + 行内 CheckBox -->
+                        <DataGridTemplateColumn Width="50" CanUserResize="False" CanUserSort="False">
+                            <DataGridTemplateColumn.HeaderTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsThreeState="True"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Cursor="Hand"
+                                              ToolTip="全选 / 取消当前页（不影响其他页已选项）"
+                                              IsChecked="{Binding DataContext.IsCurrentPageAllSelected, RelativeSource={RelativeSource AncestorType=DataGrid}, Mode=TwoWay}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.HeaderTemplate>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Cursor="Hand"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="工单号" Binding="{Binding Data.OrderNo}" Width="125"/>
+                        <DataGridTextColumn Header="设备名称" Binding="{Binding Data.Equipment}" Width="1.2*"/>
+                        <DataGridTextColumn Header="所属车间" Binding="{Binding Data.Workshop}" Width="*"/>
+                        <DataGridTextColumn Header="负责人" Binding="{Binding Data.Operator}" Width="84"/>
+                        <DataGridTextColumn Header="金额 (¥)" Binding="{Binding Data.Amount, StringFormat=¥{0:N2}}" Width="115"/>
+                        <DataGridTemplateColumn Header="状态" Width="100">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="7" Height="7" Fill="{Binding Data.StatusColor}" Margin="0 0 6 0"/>
+                                        <TextBlock Text="{Binding Data.Status}" Foreground="{Binding Data.StatusColor}" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="创建日期" Binding="{Binding Data.CreatedDate}" Width="105"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- 复用分页栏组件 -->
+                <ContentControl Grid.Row="3" cal:View.Model="{Binding Pagination}"/>
+            </Grid>
+        </Border>
+
+        <!-- 下半部分：跨页已选标签池 + 提取出的行数据 JSON 预览 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="1.15*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧：跨页选中标签池（可直接点 × 跨页取消选中） -->
+            <Border Grid.Column="0" Style="{StaticResource container}">
+                <StackPanel Margin="14">
+                    <Label Style="{StaticResource card-title}" Content="已选行集合（支持跨页直接移除）" Padding="0"/>
+                    <Label Style="{StaticResource card-description}" Content="翻到其他页继续勾选时，这里会实时汇聚所有页的选中记录" Padding="0 4 0 10"/>
+
+                    <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Selection.SelectedItems}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource ThemeSurfaceBg}"
+                                            BorderBrush="{DynamicResource ThemeAccentBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="14"
+                                            Padding="10 4 6 4"
+                                            Margin="0 0 8 8">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding OrderNo}"
+                                                       Foreground="{DynamicResource ThemeAccentBrush}"
+                                                       FontFamily="Consolas"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="12"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Equipment, StringFormat= · {0}}"
+                                                       Foreground="{DynamicResource ThemeTextPrimary}"
+                                                       FontSize="12"
+                                                       VerticalAlignment="Center"/>
+                                            <Button Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Cursor="Hand"
+                                                    Margin="6 0 0 0"
+                                                    Padding="2"
+                                                    ToolTip="取消选中此行"
+                                                    cal:Message.Attach="[Event Click] = [Action RemoveSelectedChip($dataContext)]">
+                                                <iconPacks:PackIconMaterial Kind="CloseCircle" Width="13" Height="13" Foreground="{DynamicResource ThemeTextMuted}"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <!-- 右侧：点击“获取选中行数据”后的真实数据结构输出 -->
+            <Border Grid.Column="2" Style="{StaticResource container}">
+                <DockPanel Margin="14">
+                    <StackPanel DockPanel.Dock="Top" Margin="0 0 0 8">
+                        <Label Style="{StaticResource card-title}" Content="提取到的跨页选中行数据 (Snapshot)" Padding="0"/>
+                        <Label Style="{StaticResource card-description}" Content="通过 Selection.GetSelectedSnapshot() 直接拿到所有分页的完整实体列表" Padding="0 4 0 0"/>
+                    </StackPanel>
+                    <TextBox IsReadOnly="True"
+                             Height="210"
+                             Background="#141920"
+                             Foreground="#c9d1d9"
+                             BorderBrush="#2b3746"
+                             BorderThickness="1"
+                             FontFamily="Consolas"
+                             FontSize="11.5"
+                             Padding="10 8"
+                             TextWrapping="NoWrap"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             Text="{Binding ExtractedOutput, Mode=OneWay}"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
