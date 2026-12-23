@@ -1,0 +1,194 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "mtsToolCaliburn",
+  "classifications": [
+    "Desktop",
+    "WPF",
+    "Caliburn.Micro",
+    "MahApps.Metro"
+  ],
+  "identity": "MtsToolCaliburn.Wpf.Template",
+  "name": "MTS WPF Admin & Industrial Workbench (Caliburn.Micro + MahApps)",
+  "shortName": "mts-wpf",
+  "description": "基于 WPF + Caliburn.Micro 5 + MahApps.Metro 3 的双主题桌面后台与工业组态开发脚手架，内置 DI、日志、全局异常兜底、本地配置、Toast/Loading 与可裁剪模块。",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "mtsToolCaliburn",
+  "preferNameDirectory": true,
+  "guids": [
+    "AA9C17EE-355A-40D0-949D-5557DC80896C"
+  ],
+  "symbols": {
+    "theme": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "Purple",
+      "description": "默认启动主题（Purple 浅色紫 / Industrial 工业风深色）",
+      "choices": [
+        {
+          "choice": "Purple",
+          "description": "浅色紫默认主题 (Light.Purple)"
+        },
+        {
+          "choice": "Industrial",
+          "description": "深灰钢板 + 琥珀橙工业风主题 (Dark.Amber)"
+        }
+      ],
+      "replaces": "Purple",
+      "onlyIf": [
+        {
+          "before": "\"defaultTheme\": \""
+        }
+      ]
+    },
+    "withCharts": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "是否包含 LiveCharts2 高级图表与地理地图演示页（BaseChart / AdvancedChart / MapChart）"
+    },
+    "withMap": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "是否包含 GMap.NET 高德真实地图模块（RealMap）"
+    },
+    "withEditor": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "是否包含 AvalonEdit 代码/Markdown 分屏编辑器模块（UserEditor）"
+    },
+    "withScada": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "是否包含 SCADA 异形组态画板、画图板与节点流编排模块"
+    },
+    "withTables": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "是否包含高级表格演示页（DataTable / DynamicTable / FishboneTable / MultiSelectTable）"
+    },
+    "withUiDemos": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "是否包含 Basic UI / Forms / Icons / MonitorScreen 等展示页面"
+    }
+  },
+  "sources": [
+    {
+      "exclude": [
+        ".git/**",
+        ".vs/**",
+        ".template.config/**",
+        "**/bin/**",
+        "**/obj/**",
+        "**/logs/**",
+        "docs/**",
+        "manual.md"
+      ],
+      "modifiers": [
+        {
+          "condition": "(!withCharts)",
+          "exclude": [
+            "mtsToolCaliburn/Commons/Charts/CirclePackingChartControl.cs",
+            "mtsToolCaliburn/Commons/Charts/FishboneDiagramControl.cs",
+            "mtsToolCaliburn/Commons/Charts/LiquidFillChartControl.cs",
+            "mtsToolCaliburn/Commons/Charts/SunburstChartControl.cs",
+            "mtsToolCaliburn/Commons/Charts/ZoomPanBehavior.cs",
+            "mtsToolCaliburn/ViewModels/Pages/BaseChartPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/BaseChartPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/AdvancedChartPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/AdvancedChartPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/MapChartPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/MapChartPageView.xaml"
+          ]
+        },
+        {
+          "condition": "(!withMap)",
+          "exclude": [
+            "mtsToolCaliburn/Commons/Charts/AmapProviders.cs",
+            "mtsToolCaliburn/Commons/Charts/GMapControlBehavior.cs",
+            "mtsToolCaliburn/ViewModels/Pages/RealMapPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/RealMapPageView.xaml"
+          ]
+        },
+        {
+          "condition": "(!withEditor)",
+          "exclude": [
+            "mtsToolCaliburn/Commons/Editor/**",
+            "mtsToolCaliburn/ViewModels/Pages/UserEditorPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/UserEditorPageView.xaml"
+          ]
+        },
+        {
+          "condition": "(!withScada)",
+          "exclude": [
+            "mtsToolCaliburn/Commons/Drawing/**",
+            "mtsToolCaliburn/Models/ScadaPaletteModel.cs",
+            "mtsToolCaliburn/Resources/scadaPalette.json",
+            "mtsToolCaliburn/ViewModels/Pages/ScadaBoardPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/ScadaBoardPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/PaintBoardPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/PaintBoardPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/NodeFlowEditorPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/NodeFlowEditorPageView.xaml"
+          ]
+        },
+        {
+          "condition": "(!withTables)",
+          "exclude": [
+            "mtsToolCaliburn/ViewModels/Pages/DataTablePageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/DataTablePageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/DynamicTablePageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/DynamicTablePageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/FishboneTablePageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/FishboneTablePageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/MultiSelectTablePageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/MultiSelectTablePageView.xaml"
+          ]
+        },
+        {
+          "condition": "(!withUiDemos)",
+          "exclude": [
+            "mtsToolCaliburn/ViewModels/Pages/ButtonsPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/ButtonsPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/BadgesPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/BadgesPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/CardsPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/CardsPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/TypographyPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/TypographyPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/BorderBoxPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/BorderBoxPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/TextBoxesPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/TextBoxesPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/ComboBoxesPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/ComboBoxesPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/ToastPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/ToastPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/IconsPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/IconsPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/StepFormPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/StepFormPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/PermissionFormPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/PermissionFormPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/GreenLayoutFormPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/GreenLayoutFormPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/TabPaginationPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/TabPaginationPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/ValidationFormPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/ValidationFormPageView.xaml",
+            "mtsToolCaliburn/ViewModels/Pages/MonitorScreenPageViewModel.cs",
+            "mtsToolCaliburn/Views/Pages/MonitorScreenPageView.xaml"
+          ]
+        }
+      ]
+    }
+  ]
+}
