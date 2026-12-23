@@ -1,26 +1,26 @@
 # mtsToolCaliburn
 
-基于 **WPF (.NET Framework 4.7.2)** + **Caliburn.Micro 5** + **MahApps.Metro 3** 的后台管理界面组件库与演示项目，采用 Purple 主题风格，集成 **LiveCharts2 (`LiveChartsCore.SkiaSharpView.WPF`)** 图表控件、**DataGridExtensions** 表格增强库与 **SharpVectors** SVG 矢量图标支持。
+基于 **WPF (.NET Framework 4.7.2)** + **Caliburn.Micro 5** + **MahApps.Metro 3** 的桌面后台管理组件库与工业级演示工作台，支持 **Purple（浅色紫）/ Industrial（深灰工业风）** 双主题实时切换，集成 **LiveCharts2**、**GMap.NET（高德地图）**、**AvalonEdit**、**Nodify**、**DataGridExtensions** 等开源免费（MIT/Apache）生态组件。
 
-> 项目已完成 DI 依赖注入改造与 `Repositories` 数据访问层搭建，后续将在此基础上继续解耦通用 DataTable（分页/过滤/数据源分离）与完善图表体系，演进为可直接落地的业务项目基座。详细开发规划请见 [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)。
+> 项目已完成 DI 依赖注入、`Repositories` 数据访问层、通用 DataTable 跨页/过滤/动态表头解耦、全套基础控件与工业组态演示。详细演进路线与剩余生产化任务请见 [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)。
 
 ---
 
 ## 技术栈与主要依赖
 
-| 分类 | 包名 | 版本 | 用途 |
-| :--- | :--- | :--- | :--- |
-| 目标框架 | .NET Framework | 4.7.2 | WPF 桌面客户端 |
-| MVVM 框架 | `Caliburn.Micro` / `Caliburn.Micro.Core` | 5.0.258 | 异步生命周期、约定式绑定、View/ViewModel 定位、DI 容器 (`SimpleContainer`) |
-| UI 框架 | `MahApps.Metro` | 3.0.0 | `MetroWindow` 窗口与 `Light.Purple` 主题 |
-| 控件依赖 | `ControlzEx` | 7.0.4 | MahApps 底层依赖 |
-| 图标库 | `MahApps.Metro.IconPacks` | 6.2.1 | Material Design 等矢量图标 |
-| 表格增强 | `DataGridExtensions` | 2.9.1 | 原生 WPF `DataGrid` 列过滤栏与行为扩展 |
-| 图表库 | `LiveChartsCore.SkiaSharpView.WPF` | 2.2.0 | 基于 SkiaSharp 的 LiveCharts2 现代化图表（折线、柱状、饼图等） |
-| SVG 支持 | `SharpVectors` | 1.8.6 | 页面 SVG 装饰图形渲染 (`circle.svg`) |
-| JSON 解析 | `Newtonsoft.Json` | 13.0.4 | 导航菜单配置与 JSON 序列化 |
-| WebAPI 客户端 | `RestSharp` | 112.1.0 | 封装 RESTful WebAPI 请求（`RestApiClient`） |
-| 组合导出 | `System.ComponentModel.Composition` | 11.0.1 | MEF 扩展支持 |
+| 分类 | 包名 | 版本 | 协议 | 用途 |
+| :--- | :--- | :--- | :--- | :--- |
+| 目标框架 | .NET Framework | 4.7.2 | — | WPF 桌面客户端（C# 7.3） |
+| MVVM 框架 | `Caliburn.Micro` / `Caliburn.Micro.Core` | 5.0.258 | MIT | 异步生命周期、约定式绑定、`SimpleContainer` DI |
+| UI 框架 | `MahApps.Metro` / `ControlzEx` | 3.0.0 / 7.0.4 | MIT | `MetroWindow`、主题引擎、Dialog、`NumericUpDown`、`ToggleSwitch` |
+| 图标库 | `MahApps.Metro.IconPacks` | 6.2.1 | MIT | 全 42 类矢量图标库与在线检索预览 |
+| 表格增强 | `DataGridExtensions` | 2.9.1 | MIT | 原生 WPF `DataGrid` 行为扩展 |
+| 图表库 | `LiveChartsCore.SkiaSharpView.WPF` | 2.2.0 | MIT | 折线/柱状/条形/面积/饼图/仪表盘/热力/雷达/K线/地理地图等 |
+| 真实地图 | `GMap.NET.WinPresentation` | 2.1.7 | MIT | 高德矢量/卫星瓦片地图（免 Key 测试、缩放/钉标） |
+| 代码编辑器 | `AvalonEdit` | 6.3.0.90 | MIT | 原生 WPF 代码编辑内核（支持 `.md`/`.py`/`.cs`/`.json`/`.sql`/`.xml` 高亮与 `Ctrl+F`） |
+| 节点流编排 | `Nodify` | 6.5.0 | MIT | 无限画布节点拖拽、端口吸附连线、滚轮缩放与拓扑导出 |
+| WebAPI 客户端 | `RestSharp` | 114.1.0 | Apache-2.0 | 封装 RESTful WebAPI 请求（`RestApiClient`） |
+| JSON / SVG | `Newtonsoft.Json` / `SharpVectors` | 13.0.4 / 1.8.6 | MIT / BSD | 菜单/元件库配置序列化与 SVG 矢量渲染 |
 
 ---
 
@@ -30,62 +30,86 @@
 mtsToolCaliburn/
 ├── mtsToolCaliburn.sln
 ├── docs/
-│   └── PROJECT_PLAN.md                      # 分阶段重构与演进路线图
+│   └── PROJECT_PLAN.md                      # 分阶段演进路线图与生产化清单
 └── mtsToolCaliburn/
-    ├── App.xaml / AppBootstrapper.cs        # 应用入口、资源字典聚合、DI 容器分层注册与自动扫描
-    ├── IShell.cs / ILoginPage.cs            # 顶层窗口与页面契约接口
+    ├── App.xaml / AppBootstrapper.cs        # 应用入口、主题字典、DI 分层注册与 ViewModel 自动扫描
     ├── Commons/
-    │   ├── GlobalSolutionCenter.cs          # 页面 ViewModel 全类名拼接工具
-    │   └── IScreenFactory.cs / ScreenFactory.cs # 基于 DI 容器的页面解析工厂
+    │   ├── IThemeService / ThemeService     # Purple / Industrial 双主题实时切换
+    │   ├── IToastService / ToastService     # 全局 Toast 通知浮层服务（4 位置 / 5 样式）
+    │   ├── IDialogService / MahAppsDialogService # 统一消息框、确认框与自定义 Dialog 服务
+    │   ├── IPermissionService / PermissionService # 页面与字段级可见/读写权限服务
+    │   ├── IScreenFactory / ScreenFactory   # 基于 DI 容器的页面解析工厂
+    │   ├── TextBoxAssist / ComboBoxAssist   # 输入框与下拉框通用附加属性/行为库
+    │   ├── MouseWheelBubbleBehavior.cs      # 嵌套滚轮穿透 + 滚动自动收起浮层 + 缩放控件放行
+    │   ├── DataTable/                       # 解耦表格控制器、独立首行条件过滤、动态列、跨页多选、鱼骨模型
+    │   ├── Charts/                          # 自定义图表（鱼骨/水波/捆绑/旭日）、高德地图 Provider、缩放平移
+    │   ├── Controls/                        # DataVBorderBox（6 种大屏科技特效边框）
+    │   ├── Editor/                          # AvalonEdit MVVM 行为、.xshd 高亮、原生 Markdown 实时预览
+    │   └── Drawing/                         # SCADA 拖放行为、仿 MS Paint 画图板控件
     ├── Models/
-    │   ├── DataTableEntry.cs                # DataTable 演示数据模型与状态枚举
-    │   └── NavigateMenusRootObject.cs       # 左侧导航菜单 JSON 映射模型
-    ├── Repositories/                        # 数据访问层（面向 WebAPI / MQ / 本地数据源）
-    │   ├── Abstractions/                    # IApiClient、IMessageQueueClient、业务仓储接口
-    │   ├── Api/                             # RestApiClient 及后续 REST WebAPI 实现
-    │   ├── Messaging/                       # InMemoryMessageQueueClient 及后续 MQ 实现
-    │   └── Local/                           # JsonNavigationMenuRepository、MockDataTableRepository
+    │   ├── DataTableEntry.cs                # 表格实体模型
+    │   ├── NavigateMenusRootObject.cs       # 导航菜单与权限 JSON 映射模型
+    │   └── ScadaPaletteModel.cs             # SCADA JSON 元件库可扩展模型（支持自定义 PathData）
+    ├── Repositories/                        # 数据访问层（Abstractions / Api / Messaging / Local）
     ├── Resources/
-    │   ├── navMenuItems.json                # 动态菜单配置（标题、图标、目标 VM、是否启用母版）
-    │   └── Images/                          # Logo、头像及 SVG 装饰图
-    ├── ViewModels/
-    │   ├── ShellViewModel.cs                # 主框架（顶栏、窗口控制、异步 Conductor 导航）
-    │   ├── Components/                      # 可复用业务组件 VM（导航栏、菜单项、用户卡片）
-    │   ├── Templates/
-    │   │   └── PurpleGenericTemplateViewModel.cs  # 通用页面母版 VM 及值转换器
-    │   └── Pages/                           # 各业务/演示页面 VM
+    │   ├── navMenuItems.json                # 菜单路由与权限配置
+    │   └── scadaPalette.json                # SCADA 异形工业元件库配置（支持热重载）
+    ├── ViewModels/                          # Shell、Components、Dialogs、Templates、Pages
     └── Views/
-        ├── ShellView.xaml                   # 主窗口布局
-        ├── Components/                      # 对应组件视图
-        ├── Pages/                           # 对应页面视图
-        └── Templates/                       # 通用母版与主题样式字典
-            ├── GlobalTemplateDict.xaml
-            ├── ButtonsUIStyleDict.xaml
-            ├── BadgesUIStyleDict.xaml
-            ├── CardFontStyleDict.xaml
-            ├── ComboBoxUIStyleDict.xaml
-            ├── TableUIStyleDict.xaml
-            └── TextBlocksUIStyleDict.xaml
+        ├── ShellView.xaml                   # 无边框可拖拽顶栏 + 全局 Toast 浮层 + 可折叠侧边栏
+        ├── Components/                      # NavigateBarView（已合并简化）、LoginUserCard（含浮动菜单）、分页/过滤栏
+        ├── Dialogs/                         # 独立自定义 Dialog 视图
+        ├── Pages/                           # 全套功能演示页面
+        ├── Templates/                       # 双主题化样式字典（Buttons/Badges/ComboBox/Table/TextBox/Card）
+        └── Themes/                          # PurpleThemeDict.xaml / IndustrialThemeDict.xaml
 ```
 
 ---
 
-## 功能与页面现状
+## 核心功能一览
 
-### 已完成 / 可用
-- **依赖注入与数据访问层**：`AppBootstrapper` 按核心服务 / 仓储 / ViewModel 分层注册并自动扫描 `ViewModels.*`；导航与页面创建全部走 `IScreenFactory` 与 `Conductor<Screen>.ActivateItemAsync(...)`。
-- **主框架 (`ShellView`)**：自定义无边框顶栏（最小化、最大化/还原、退出）、左侧可折叠多级导航栏、右侧主内容区。
-- **JSON 驱动导航菜单**：通过 `INavigationMenuRepository` 读取 `Resources/navMenuItems.json` 配置一级/二级菜单、图标及是否嵌套通用母版 `PurpleGenericTemplateView`。
-- **Dashboard（LiveCharts2 示例）**：已迁移至 `LiveChartsCore.SkiaSharpView.WPF 2.2.0`，完成折线图、柱状图数据绑定与点击刷新演示。
-- **Purple 主题样式字典**：统一封装了按钮（含 Outline / Inverse 等样式）、徽章（Badge + 圆角转换器）、卡片标题/正文排版、下拉框、输入框与表格基础样式。
-- **基础演示页面**：`ButtonsPage`、`BadgesPage`、`BasicTablePage`、`LoginPage` / `SignInView`。
+- **主框架与主题**：`Purple` / `Industrial` 一键实时切换；无边框顶栏支持拖拽与双击最大化；左侧导航栏支持折叠、关键字搜索回车自动展开；用户头像区支持浮动配置下拉菜单；顶栏铃铛支持右下角交互式 Toast 推送。
+- **Basic UI Elements**：
+  - `Buttons`：渐变/圆角/描边/单色/反色按钮 + 5 类 **Toggle 切换开关与分段选择器**；
+  - `Badges` / `Typography` / `BorderBox`（6 种 DataV 科技特效边框）；
+  - `TextBoxes`：基础/水印/一键清空/多行/数字限制/实时校验（`IDataErrorInfo`）/图标前后缀/复选框联动/只读与禁用；
+  - `ComboBoxes`：单选/数据绑定/复选框多选/多列表格下拉/树状分层下拉（附可复制示例代码）；
+  - `Toast`：全局 `IToastService` 演示（4 位置、5 语义类型、5 样式变体、自定义调试器）。
+- **Icons**：完整浏览 MahApps.Metro.IconPacks 全 42 个类别，支持搜索、点击放大预览与配色。
+- **Forms**：`Step Form`（三态进度条）、`Permission Form`（角色驱动字段可见/可编辑）、`Green Layout Form`（多楼层绿建温场与能耗看板）、`Tab Pagination`（下划线分页表单 / 动态可增删标签 / 竖向设置 Tab / 快速跳页）。
+- **Charts**：`Dashboard`、`Base Chart`（折线/柱状/饼图/条形/面积/仪表盘/鱼骨图）、`Advanced Chart`（热力/水波/捆绑/雷达/K线/旭日/黑底仪器看板 Axes Style）、`Map Chart`（GeoMap 缩放与钉标）、`Real Map`（高德矢量/卫星瓦片）。
+- **Tables**：`Basic Table`（含弹窗操作）、`Data table`（解耦分页 + DevExpress 风格独立条件过滤行 + 自定义子表）、`Dynamic table`（数据库动态表头 + 自动绑定子表）、`Fishbone table`（鱼骨分叉表）、`MultiSelect table`（**跨页多选记忆 + 三态表头全选 + 完整行快照提取**）。
+- **User Pages**：
+  - `Login`（支持一键切换**独立真实登录页演示**，点击 `SIGN IN` 跳转首页）、`Register`、`404`、`500`；
+  - `Monitor Screen`（复刻 DataV 电子档案大屏 + `F10` 真全屏）；
+  - `Code / MD Editor`（`AvalonEdit` + Python/Markdown/JSON/SQL/C#/XML 高亮 + Markdown 实时分屏预览）；
+  - `SCADA Board`（`scadaPalette.json` 驱动的 6 类工业异形 + 自定义 `PathData` 元件库、网格吸附、热重载、PNG/JSON 导出）；
+  - `Paint Board`（仿 Windows 附件画图板：画笔/荧光笔/橡皮擦/套索/直线/箭头/矩形/椭圆/撤销重做/底图标注/PNG 导出）；
+  - `Node Flow Editor`（基于 `Nodify` 的无限画布节点流与端口连线编排）。
 
-### 进行中 / 待完善（WIP）
-- **DataTable 数据表格组件重构**：
-  - `DataTablePageViewModel` 已接入 `IDataTableRepository` 异步加载数据，项目已引入 `DataGridExtensions 2.9.1`。
-  - **待完成**：将数据提供器（`IDataTableProvider<T>`）、独立分页栏（`PaginationBar`）、过滤工具栏（`TableFilterBar`）与 `DataGridExtensions` 列筛选解耦整合。
-- **独立 Charts 演示页**：菜单中 `Charts` 页面尚未创建（待补充饼图、多序列对比、实时滚动曲线等模板）。
-- **占位菜单项**：`navMenuItems.json` 中的 `Typography`、`Icons`、`Forms`、`Charts`、`Register`、`404`、`500` 暂无对应页面实现（`url` 为空）。
+---
+
+## 安全实践提示：身份认证与「记住密码」合规方案
+
+> [!IMPORTANT]
+> **面向实际业务项目落地时，请勿在客户端实现「记住密码（本地保存明文或可逆密文密码）」功能。**
+
+### 为什么现代安全规范不推荐「记住密码」
+1. **本地凭证易泄露**：只要客户端可自动回填密码，本地必然存有明文或可逆密文（桌面端硬编码 AES 密钥可被反编译还原），设备失窃或配置外泄会直接导致账号沦陷。
+2. **无法集中吊销**：密码无生命周期，员工离职或权限变更后客户端本地仍残留凭证。
+3. **工业现场共享工位风险**：车间工控机、值班台常多人共用，记住密码会导致越权操作且无法追溯审计责任人。
+
+### 推荐的 WPF 合规落地方案
+当前 `LoginPageView` 已采用合规的 **「Keep me signed in（保持登录状态）」** 交互形态，后续对接真实后端 WebAPI 时建议按以下方案实现：
+
+1. **首选方案：Refresh Token + Windows DPAPI（替代记住密码）**
+   - 客户端**绝不保存用户密码**；登录成功后服务端返回短期 `AccessToken`（15~30 分钟）+ 可吊销的 `RefreshToken`（7 天，绑定设备标识）。
+   - 勾选 **Keep me signed in** 时，使用 Windows 原生 DPAPI（`ProtectedData.Protect(bytes, entropy, DataProtectionScope.CurrentUser)`）或 **Windows 凭据管理器** 加密保存 `RefreshToken`（仅限当前机器当前 Windows 账号解密，拷贝至他机无效）；未勾选时仅存内存，关闭应用即失效。
+   - 服务端可随时强制踢下线或吊销指定设备的 `RefreshToken`。
+2. **企业内网首选：SSO / OAuth2 (PKCE) / Windows 域认证**
+   - 对接企业 AD / Keycloak / OIDC 统一认证中心，客户端全程不接触用户密码。
+3. **共享工控机折中方案：仅记住「用户名 / 服务器地址」**
+   - 仅缓存上次登录的 `UserName` 与环境节点，每次打开仍需输入密码或刷工卡/扫码验证。
 
 ---
 
@@ -102,14 +126,8 @@ mtsToolCaliburn/
 3. 将 `mtsToolCaliburn` 设为启动项目，按 `F5` 运行。
 
 > **添加新页面的约定**：
-> 1. 在 `ViewModels/Pages/` 下新建继承自 `Screen` 的 `XxxPageViewModel`（支持直接构造函数注入仓储与服务，容器自动注册），在 `Views/Pages/` 下新建对应的 `XxxPageView.xaml`。
-> 2. 在 `Resources/navMenuItems.json` 中添加菜单项，并将 `url` 设为 `"Pages.XxxPageViewModel"`，`master` 设为 `true`（使用母版）或 `false`（全内容渲染）。
-
----
-
-## 已知待处理项
-- `ShellView.xaml` 顶栏 `Spacing` 图标按钮仍误绑定到了 `PowerOff()`。
-- `DataTablePageViewModel.QuickQueryTableSearch()` 尚未实现（待 Phase 1 解耦组件替换）。
+> 1. 在 `ViewModels/Pages/` 下新建继承自 `Screen` 的 `XxxPageViewModel`（支持直接构造函数注入服务与仓储，容器自动注册），在 `Views/Pages/` 下新建对应的 `XxxPageView.xaml`（无需 `.xaml.cs` 代码隐藏）。
+> 2. 在 `Resources/navMenuItems.json` 中添加菜单项，`url` 设为 `"Pages.XxxPageViewModel"`，`master` 设为 `true`（使用母版）或 `false`（全内容渲染）。
 
 ---
 

@@ -1,15 +1,15 @@
 # mtsToolCaliburn 项目规划与下一步开发计划
 
-本文档基于当前仓库代码现状制定，目标是把 `mtsToolCaliburn` 从「UI 演示原型」逐步改造为**稳定、可复用、易于扩展的 WPF 基础开发脚手架**，便于后续在其上快速构建实际业务项目。
+本文档记录 `mtsToolCaliburn` 从「UI 演示原型」演进为**稳定、可复用、符合企业安全规范的 WPF 业务开发脚手架**的各阶段进展与后续规划。
 
 ---
 
 ## 一、核心目标
 
-1. **夯实基础架构**：修复现有启动/导航/生命周期缺陷，统一编码与工程规范，接入依赖注入与异常兜底。
-2. **解耦通用 DataTable 组件**：将数据管理、分页、过滤/搜索栏与 `DataGrid` 视图彻底分离，做到业务页面只需提供「数据源 + 列定义/查询回调」即可快速接入。
-3. **补全 LiveCharts 图表体系**：先完成 `Dashboard` 示例数据绑定，再提供独立 `ChartsPage` 展示常用图表模板（折线图、柱状图、饼图/环图、实时曲线）。
-4. **向实际项目演进**：预留日志、配置、数据访问/HTTP 服务层接口，补齐常用表单与弹窗组件，形成开箱即用的业务项目基座。
+1. **夯实基础架构**：统一 UTF-8 编码、DI 容器分层注册、`Repositories` 仓储抽象与异步生命周期导航。
+2. **沉淀可复用业务组件**：通用 DataTable（分页 / 独立条件过滤行 / 动态表头 / 跨页多选）、全套基础表单控件、全局 Toast / Dialog / Theme / Permission 服务。
+3. **补全可视化与工业场景能力**：LiveCharts2 全套图表、高德真实地图、DataV 科技大屏、AvalonEdit 代码/Markdown 编辑器、JSON 驱动 SCADA 组态画板、画图板与 Nodify 节点流编排。
+4. **面向生产落地加固**：按企业安全规范落地 Token 登录态（替代记住密码）、结构化日志、全局异常兜底与本地配置服务。
 
 ---
 
@@ -17,136 +17,71 @@
 
 ```mermaid
 flowchart LR
-    P0["Phase 0: 基础修复与规范"] --> P1["Phase 1: 通用 DataTable 解耦"]
-    P1 --> P2["Phase 2: LiveCharts 图表补全"]
-    P2 --> P3["Phase 3: 业务基座能力完善"]
+    P0["Phase 0: 基础修复与 DI"] --> P1["Phase 1: DataTable 解耦"]
+    P1 --> P2["Phase 2: 图表与地图体系"]
+    P2 --> P3["Phase 3: UI/工业组件全景"]
+    P3 --> P4["Phase 4: 生产底座与安全合规"]
 ```
 
 ---
 
-### Phase 0：基础修复与工程规范化（优先）
+### Phase 0：基础修复与工程规范化（已完成）
 
-**目标**：消除阻断性和结构性隐患，为后续组件开发铺平道路。
-
-- [x] **统一文件编码**：将 `ShellViewModel.cs` 等非 UTF-8 文件统一转为 UTF-8（无 BOM）。
-- [x] **修复导航与生命周期机制**：
-  - 将 `ShellViewModel.MainWindow` 切换为基于 `Conductor<Screen>.ActivateItem(...)`（或 `ActiveItem`）驱动，确保页面 `OnActivate` / `OnDeactivate` 正常工作。
-  - 在 `AppBootstrapper.cs` 中注册页面/服务（按命名约定自动注册），通过 `IScreenFactory` 替换散落在 `ShellViewModel`、`PurpleGenericTemplateViewModel` 中的 `Activator.CreateInstance`，并增加类型为空时的安全兜底。
-- [x] **新增 `Repositories/` 数据访问层**：定义 `IApiClient`、`IMessageQueueClient`、`INavigationMenuRepository`、`IDataTableRepository` 及默认实现，完成 DI 注入改造。
-- [ ] **修复已知小缺陷**：
-  - 修正 `ShellView.xaml` 顶栏 `Spacing` 图标误绑 `PowerOff()` 的问题。
-  - 清理 `NavigateBarViewModel` 构造函数中重复创建 `NavigateBarItemViewModel` 的冗余代码。
-  - 清理 `DataTablePageViewModel` 中模拟数据 `"$2100\t"` 的多余制表符。
-
-**验收标准**：
-- 菜单切换稳定，配置不存在的 `url` 时不会崩溃。
-- 页面切换时能正常触发 Caliburn 生命周期回调。
+- [x] **统一文件编码**：统一为 UTF-8。
+- [x] **修复导航与生命周期机制**：`ShellViewModel` 切换为 `Conductor<Screen>.ActivateItemAsync(...)`，通过 `IScreenFactory` 与 `AppBootstrapper` 自动扫描注册所有 ViewModel。
+- [x] **新增 `Repositories/` 数据访问层**：定义 `IApiClient`（基于 `RestSharp` 的 `RestApiClient`）、`IMessageQueueClient`、`INavigationMenuRepository`、`IDataTableRepository`、`IDynamicTableRepository`。
+- [x] **修复已知交互缺陷**：
+  - 顶栏 `Spacing` 改为自动复位页面与子容器滚动条到顶部；
+  - 合并精简 `NavigateBarView`（移除废弃 `NavigateItemView` 与多余 `NavigateBarItemView`）；
+  - 解决嵌套 `ScrollViewer` 吞滚轮与 `Popup` 悬浮不跟随关闭问题；
+  - 新增主窗体顶栏拖拽、双击最大化并修复按钮冒泡与 `Popup` 误触问题。
 
 ---
 
-### Phase 1：DataTable 组件解耦与重构（核心重点）
+### Phase 1：DataTable 组件解耦与重构（已完成）
 
-**现状痛点**：
-- 当前 `DataTablePageView` 与 `DataTablePageViewModel` 把模拟数据、每页条数 `PaginationLine`、搜索词 `TableSearchValue`、表达式树过滤逻辑、分页 UI 全部耦合在一起。
-- 搜索方法抛出 `NotImplementedException`，且表达式树对 `typeof(T).GetMethod("Contains")` 的调用存在 Bug。
-- 分页控件（`Showing X to Y of Z entries`、页码按钮、上/下一页）只有 XAML 壳，没有 VM 逻辑。
-
-**解耦设计方案**：
-
-把 DataTable 拆分为 **4 个职责清晰的独立层/组件**：
-
-1. **查询与分页模型 (`Commons/DataTable/`)**
-   - `PagedRequest`：`PageIndex`（当前页）、`PageSize`（每页条数，支持 `5/10/15/All`）、`SearchText`（关键字）、`SortField`、`IsAscending`。
-   - `PagedResult<T>`：`Items`（当前页数据集合）、`TotalCount`（总条数）。
-   - `IDataTableProvider<T>`（数据提供接口）：`Task<PagedResult<T>> QueryAsync(PagedRequest request)`。
-     - 提供默认内存实现 `InMemoryDataTableProvider<T>`：内部维护完整列表，支持泛型多字段反射/表达式过滤、排序与 `Skip/Take` 分页。
-     - 未来接真实数据库或 Web API 时，只需实现 `IDataTableProvider<T>`，**UI 与分页逻辑无需改动**。
-
-2. **分页控件 (`Components/PaginationBar`)**
-   - `PaginationBarViewModel` + `PaginationBarView.xaml`
-   - 输入/双向绑定：`TotalCount`、`PageSize`、`PageIndex`。
-   - 自动计算：`StartEntry`、`EndEntry`、`TotalPages`、可见页码按钮列表（含省略号策略）。
-   - 动作：上一页、下一页、跳转指定页、切换每页条数（`PageChanged` 事件通知外部重新查询）。
-
-3. **过滤/搜索工具栏 (`Components/TableFilterBar`)**
-   - `TableFilterBarViewModel` + `TableFilterBarView.xaml`
-   - 负责：每页条数选择、关键词输入框（支持回车触发 + 输入防抖）、清空按钮。
-   - 预留扩展插槽（`ContentControl`），业务页面可按需传入状态筛选下拉框、日期范围等自定义筛选条件。
-
-4. **通用表格控制器 (`DataTableController<T>` / 可复用基类)**
-   - 组合 `IDataTableProvider<T>`、`PaginationBarViewModel`、`TableFilterBarViewModel`，对外仅暴露：
-     - `ObservableCollection<T> Items`（直接绑定 `DataGrid.ItemsSource`）
-     - `bool IsLoading`（加载状态指示）
-     - `RefreshAsync()`（刷新当前页）
-   - 业务页面示例（如重构后的 `DataTablePageViewModel`）将缩减到 **20~30 行核心代码**，只关注列定义、数据来源与行操作（`View` / `Update`）。
-
-**任务清单**：
-- [ ] 新增 `PagedRequest`、`PagedResult<T>`、`IDataTableProvider<T>` 及 `InMemoryDataTableProvider<T>`。
-- [ ] 修复并封装泛型多字段 `Contains` 过滤（安全处理 `null` 值与大小写不敏感匹配）。
-- [ ] 开发可复用 `PaginationBar` 组件（VM + View）。
-- [ ] 开发可复用 `TableFilterBar` 组件（VM + View），支持防抖搜索与自定义筛选插槽。
-- [ ] 重构 `DataTablePage` 接入新组件，补全行内操作按钮示例与 `DataTableStatus` 对应的 Badge 样式展示。
-
-**验收标准**：
-- `DataTablePage` 支持实时/回车搜索、每页条数切换（5/10/15/All）、上/下一页与页码跳转、统计文字动态更新。
-- 编写第二张业务表时，不需要复制任何分页与过滤代码。
+- [x] 新增 `PagedRequest`、`PagedResult<T>`、`IDataTableProvider<T>`、`InMemoryDataTableProvider<T>` 与 `DataTableController<T>`。
+- [x] 开发可复用 `PaginationBar` 与 `TableFilterBar` 组件（支持每页条数、防抖搜索、扩展插槽）。
+- [x] 实现 DevExpress 风格独立首行条件过滤行（`AutoFilterBehavior` + `FilterConditionEvaluator`）。
+- [x] 实现 `DataTablePage`（自定义表头 + 子表展开）、`DynamicTablePage`（数据库动态列 + 自动绑定子表）、`FishboneTablePage`（鱼骨表）。
+- [x] 实现 `MultiSelectTablePage` 与通用 `CrossPageSelectionTracker<TItem, TKey>`（跨页多选记忆 + 三态表头全选 + 完整行快照提取）。
 
 ---
 
-### Phase 2：LiveCharts 图表完善与演示页
+### Phase 2：LiveCharts2 图表与地图体系（已完成）
 
-**现状痛点**：
-- `DashboardPageView.xaml` 已引入 `lvc:CartesianChart`，但 `DashboardPageViewModel` 为空，图表无数据。
-- `navMenuItems.json` 中的 `Charts` 菜单项 `url` 为空。
-
-**开发任务**：
-- [ ] **补全 `DashboardPageViewModel`**：
-  - 填充顶部 3 个 KPI 渐变卡片的图标、标题与数值数据绑定。
-  - 绑定左侧折线图 `LastHourSeries` 与 `LastLecture`（支持模拟数据或 `DispatcherTimer` 实时刷新）。
-  - 绑定右侧柱状图 `TimePowerChart` 的 `Series` 与刷新按钮命令。
-- [ ] **新增 `ChartsPage` (`ChartsPageViewModel` + `ChartsPageView.xaml`)**：
-  - 封装与 Purple 主题协调的图表卡片样式（抽取到 `Views/Templates/`）。
-  - 提供常用演示模板：
-    1. 折线/面积图（多序列对比 + Hover Tooltip）
-    2. 分组/堆叠柱状图
-    3. 饼图 / 环形图（占比展示）
-    4. 实时滚动数据曲线（可用于设备/工控/工具监控类场景）
-- [ ] 更新 `Resources/navMenuItems.json`，将 `charts` 指向 `Pages.ChartsPageViewModel`。
-- [ ] **版本评估（可选）**：当前使用 `LiveCharts 0.9.7`（.NET 4.7.2 下稳定够用，但已停止维护）。若后续项目需要大数据量高性能曲线或升级 .NET 8，可评估迁移至 `LiveCharts2` 或 `ScottPlot`。
-
-**验收标准**：
-- 打开 `Dashboard` 与 `Charts` 页面即可看到完整的图表渲染、交互 Tooltip 与数据刷新效果。
+- [x] 升级至 `LiveChartsCore.SkiaSharpView.WPF 2.2.0` 并补全 `Dashboard` 数据绑定。
+- [x] 新增 `BaseChartPage`（折线、柱状、饼图、条形、面积、仪表盘、鱼骨图）。
+- [x] 新增 `AdvancedChartPage`（热力图、水波图、捆绑图、雷达图、股票 K 线、旭日图、黑底仪器看板 `Axes Style`）。
+- [x] 新增 `MapChartPage`（GeoMap 缩放平移与钉标）与 `RealMapPage`（`GMap.NET` + 高德免 Key 矢量/卫星瓦片）。
 
 ---
 
-### Phase 3：面向实际项目的基座能力完善
+### Phase 3：UI 基础控件与工业演示全景（已完成）
 
-当核心组件稳定后，按需补齐实际业务项目所需的基础设施：
-
-- [ ] **弹窗与消息通知**：基于 MahApps.Metro `IDialogCoordinator` 封装统一的确认框、提示框、输入弹窗服务。
-- [ ] **基础页面补齐**：实现 `404` 占位页、`Forms` 基础表单示例页（表单校验 `IDataErrorInfo`）。
-- [ ] **服务层骨架**：
-  - `Services/Logging`：统一日志接口（可接入 NLog 或 Serilog）。
-  - `Services/Config`：本地 JSON 配置读写服务。
-  - `Services/Http`：统一 HTTP/REST API 客户端封装（如后续需要对接后端服务）。
-- [ ] **项目模板化（可选）**：整理基础组件与 `Demo` 示例页面分离的方案（例如拆分为 `mtsTool.Core` 类库 + `mtsTool.Demo` 演示壳），方便新业务项目直接引用组件库。
+- [x] **双主题体系**：`IThemeService` + `PurpleThemeDict` / `IndustrialThemeDict` 实时切换。
+- [x] **弹窗与全局通知**：`IDialogService`（MahApps 消息框/确认框 + 自定义 Dialog）与全局 `IToastService`（4 位置 / 5 样式）。
+- [x] **Basic UI Elements**：`Buttons`（含 5 类 Toggle 开关）、`Badges`、`Typography`、`BorderBox`（6 种 DataV 特效框）、`TextBoxes`（数字/校验/图标/复选框/只读/禁用）、`ComboBoxes`（多选/多列表格/树状下拉 + 可复制代码）、`Icons`（全 42 类 IconPacks 检索）。
+- [x] **Forms**：`Step Form`、`Permission Form`（字段级角色权限）、`Green Layout Form`（多楼层绿建温场图）、`Tab Pagination`（下划线/动态增删/竖向 Tab + 快速跳页）。
+- [x] **User Pages**：`Login`（含独立真实登录页演示与跳转首页）、`Register`、`404`、`500`、`Monitor Screen`（DataV 电子档案大屏 + `F10` 全屏）、`Code / MD Editor`（`AvalonEdit` + 原生 Markdown 分屏预览）、`SCADA Board`（`scadaPalette.json` + `ScadaPaletteModel` 异形元件库与热重载）、`Paint Board`（仿附件画图板）、`Node Flow Editor`（`Nodify` 节点流编排）。
 
 ---
 
-## 三、建议的迭代节奏
+### Phase 4：生产级工程底座与安全合规加固（下一步重点）
 
-| 迭代 | 重点内容 | 预期产出 |
-| :--- | :--- | :--- |
-| **第 1 步** | Phase 0 基础修复 | 编码统一、导航稳定、生命周期正常 |
-| **第 2 步** | Phase 1 DataTable 解耦 | 可复用分页栏、过滤栏、数据提供接口与重构后的 `DataTablePage` |
-| **第 3 步** | Phase 2 图表补全 | 有数据的 `Dashboard` 与独立 `ChartsPage` 演示页 |
-| **第 4 步** | Phase 3 业务基座 | 按实际项目需求逐步接入弹窗、表单、日志与后端接口 |
+当基于本脚手架启动真实业务项目时，建议按以下清单逐项补齐：
 
----
-
-## 四、后续决策确认点
-
-在正式开始 Phase 1 编码前，建议先确认以下几点：
-1. **实际项目的数据来源**：未来主要是本地数据库（如 SQLite / SQL Server）、REST Web API，还是设备/文件采集数据？（决定 `IDataTableProvider<T>` 优先提供哪种异步实现）
-2. **是否继续使用 .NET Framework 4.7.2**：若无老旧驱动/DLL 限制，可评估是否保持当前框架（改动最小）还是未来规划升级到 .NET 8 WPF。
-3. **图表选型**：演示与常规监控场景继续用现有 `LiveCharts 0.9.7` 即可，若有高频实时波形需求再考虑更换。
+- [ ] **身份认证与安全合规（替代「记住密码」）**：
+  - **规范原则**：禁止在客户端以明文或可逆对称加密保存用户密码；保留 `LoginPageView` 现有的 **「Keep me signed in」** 交互形态。
+  - **落地实现 (`Commons/Security/` + `Repositories/Api/`)**：
+    1. 新增 `ITokenStore` 接口及基于 Windows 原生 **DPAPI**（`ProtectedData.Protect(..., DataProtectionScope.CurrentUser)`）的 `DpapiTokenStore` 实现（或对接 Windows 凭据管理器），仅加密持久化服务端签发的 `RefreshToken`；
+    2. 在 `RestApiClient` 中接入 `AccessToken` 自动注入与 `401` 无感刷新机制；
+    3. 勾选「Keep me signed in」时持久化 `RefreshToken`，未勾选时仅存内存、关窗即失效；退出登录时同步调用服务端吊销接口并清空本地 Token；
+    4. 若部署于车间共享工控机，提供「仅记住用户名与环境地址、不持久化登录态」的安全开关，或对接企业 AD / OIDC (OAuth2 + PKCE) 单点登录。
+- [ ] **全局异常兜底与结构化日志**：
+  - 接入 `Serilog` 或 `NLog`，封装 `ILoggerService` 并按天滚动输出本地日志文件；
+  - 在 `App.xaml.cs` / `AppBootstrapper` 中统一拦截 `DispatcherUnhandledException`、`AppDomain.UnhandledException`、`TaskScheduler.UnobservedTaskException`，记录日志并通过 `IToastService` / `IDialogService` 给出友好提示。
+- [ ] **本地配置管理服务 (`IAppConfigService`)**：
+  - 统一持久化用户偏好（当前主题 `Purple`/`Industrial`、窗口尺寸位置、上次登录用户名、API BaseUrl 等）到 `appsettings.json` 或 `%AppData%`。
+- [ ] **组件库模板化拆分（可选）**：
+  - 按需将通用样式、行为与服务抽离为 `mtsTool.Core` 类库，演示页面保留在 `mtsTool.Demo`，便于多个业务项目直接复用。
