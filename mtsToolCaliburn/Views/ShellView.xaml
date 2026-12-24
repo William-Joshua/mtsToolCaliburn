@@ -5,6 +5,11 @@
          xmlns:cal="http://www.caliburnproject.org" 
         Title="MTS Tools Console" TitleCharacterCasing="Normal"
          WindowStartupLocation="CenterScreen" ShowTitleBar="False"
+         UseLayoutRounding="True"
+         SnapsToDevicePixels="True"
+         TextOptions.TextFormattingMode="Display"
+         TextOptions.TextRenderingMode="ClearType"
+         RenderOptions.BitmapScalingMode="HighQuality"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:commons="clr-namespace:mtsToolCaliburn.Commons"
         cal:Message.Attach="[Event PreviewKeyDown] = [Action OnWindowPreviewKeyDown($eventArgs)]"
@@ -17,12 +22,46 @@
         <Grid Grid.Row="0" Visibility="{Binding TopBarVisibility}" Background="{DynamicResource ThemeTopBarBg}"
               cal:Message.Attach="[Event MouseLeftButtonDown] = [Action DragWindow($source, $eventArgs)]">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="logoCol" Width="{Binding NavBarColumnWidth}" />
+                <ColumnDefinition x:Name="logoCol" Width="Auto" />
                 <ColumnDefinition Width ="*" />
             </Grid.ColumnDefinitions>
-            <Grid Grid.Column="0" Cursor="Hand" Visibility="{Binding NavBarVisibility}" >
-                <Image  Name="purpleLogo"  Source="pack://SiteOfOrigin:,,,/Resources/Images/logo.png" Width="140" Height="28"  RenderOptions.BitmapScalingMode="HighQuality"></Image>
-            </Grid>
+            <Border Grid.Column="0" Cursor="Hand" Visibility="{Binding NavBarVisibility}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Width" Value="260"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsNavBarExpanded}" Value="False">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Width" To="68" Duration="0:0:0.22">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Width" To="260" Duration="0:0:0.22">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <Image Name="purpleLogo" Visibility="{Binding FullLogoVisibility}" Source="pack://SiteOfOrigin:,,,/Resources/Images/logo.png" Width="140" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <Image Name="purpleLogoMini" Visibility="{Binding MiniLogoVisibility}" Source="pack://SiteOfOrigin:,,,/Resources/Images/logo-mini.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </Grid>
+            </Border>
             <Grid Grid.Column="1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -124,12 +163,43 @@
         <ScrollViewer x:Name="MainScrollViewer" Grid.Row="1" commons:MouseWheelBubbleBehavior.Enable="True">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="{Binding NavBarColumnWidth}" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width ="*" />
                 </Grid.ColumnDefinitions>
-                <Grid Grid.Column="0" Visibility="{Binding NavBarVisibility}" Background="{DynamicResource ThemeSidebarBg}">
+                <Border Grid.Column="0" Visibility="{Binding NavBarVisibility}" Background="{DynamicResource ThemeSidebarBg}" ClipToBounds="True">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Width" Value="260"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsNavBarExpanded}" Value="False">
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Width" To="68" Duration="0:0:0.22">
+                                                    <DoubleAnimation.EasingFunction>
+                                                        <CubicEase EasingMode="EaseOut"/>
+                                                    </DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Width" To="260" Duration="0:0:0.22">
+                                                    <DoubleAnimation.EasingFunction>
+                                                        <CubicEase EasingMode="EaseOut"/>
+                                                    </DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
                     <ContentControl x:Name="NavBarItem"></ContentControl>
-                </Grid>
+                </Border>
                 <Grid Grid.Column="1" Background="{DynamicResource ThemeWorkspaceBg}">
                     <ContentControl x:Name="MainWindow" ></ContentControl>
                 </Grid>
