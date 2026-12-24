@@ -1,6 +1,9 @@
-# mtsToolCaliburn
+﻿# mtsToolCaliburn
 
-基于 **WPF (.NET Framework 4.6.2)** + **Caliburn.Micro 5** + **MahApps.Metro 3** 的桌面后台管理组件库与工业级演示工作台，支持 **Purple（浅色紫）/ Industrial（深灰工业风）** 双主题实时切换，集成 **LiveCharts2**、**GMap.NET（高德地图）**、**AvalonEdit**、**DataGridExtensions** 等开源免费（MIT/Apache）生态组件。
+> [!IMPORTANT]
+> **设计致谢与版权声明**：本项目中的 **Purple 主题界面风格与基础布局** 是对开源项目 [**BootstrapDash / PurpleAdmin-Free-Admin-Template**](https://github.com/BootstrapDash/PurpleAdmin-Free-Admin-Template.git)（MIT License）的 **WPF 桌面端复刻**，在此向原作者与开源社区致谢。
+
+基于 **WPF (.NET Framework 4.6.2)** + **Caliburn.Micro 5** + **MahApps.Metro 3** 的桌面后台管理组件库与工业级演示工作台，支持 **Purple（浅色紫）/ MetroBlue（原生蓝白）/ Industrial（深灰工业风）** 三主题实时切换，集成 **LiveCharts2**、**GMap.NET（高德地图）**、**AvalonEdit**、**DataGridExtensions** 等开源免费（MIT/Apache）生态组件。
 
 > 项目已完成 DI 依赖注入、`Repositories` 数据访问层、通用 DataTable 跨页/过滤/动态表头解耦、全套基础控件与工业组态演示。详细演进路线与剩余生产化任务请见 [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)。
 
