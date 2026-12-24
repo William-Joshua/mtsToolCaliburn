@@ -25,4 +25,43 @@
         <Setter Property="HorizontalAlignment" Value="Left"/>
         <Setter Property="Margin" Value="5"/>
     </Style>
+
+    <!-- 主题自适应矢量 Logo（Mini：三层菱形图标，自动跟随 ThemeAccentBrush 实时变色） -->
+    <ControlTemplate x:Key="BrandLogoMiniTemplate" TargetType="ContentControl">
+        <Viewbox Stretch="Uniform" Width="{TemplateBinding Width}" Height="{TemplateBinding Height}">
+            <Canvas Width="32" Height="32">
+                <Path Data="M 16,3 L 29,9.5 L 16,16 L 3,9.5 Z M 3,16 L 16,22.5 L 29,16 M 3,22.5 L 16,29 L 29,22.5"
+                      Stroke="{DynamicResource ThemeAccentBrush}"
+                      StrokeThickness="2.6"
+                      StrokeLineJoin="Round"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      Fill="Transparent"/>
+            </Canvas>
+        </Viewbox>
+    </ControlTemplate>
+
+    <!-- 主题自适应矢量 Logo（完整版：三层菱形图标 + Purple 字标，自动跟随 ThemeAccentBrush 实时变色） -->
+    <ControlTemplate x:Key="BrandLogoFullTemplate" TargetType="ContentControl">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Viewbox Stretch="Uniform" Width="28" Height="28" VerticalAlignment="Center" Margin="0 0 10 0">
+                <Canvas Width="32" Height="32">
+                    <Path Data="M 16,3 L 29,9.5 L 16,16 L 3,9.5 Z M 3,16 L 16,22.5 L 29,16 M 3,22.5 L 16,29 L 29,22.5"
+                          Stroke="{DynamicResource ThemeAccentBrush}"
+                          StrokeThickness="2.6"
+                          StrokeLineJoin="Round"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          Fill="Transparent"/>
+                </Canvas>
+            </Viewbox>
+            <TextBlock Text="Purple"
+                       FontFamily="ubuntu-bold, Segoe UI"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource ThemeAccentBrush}"
+                       VerticalAlignment="Center"
+                       Margin="0 -2 0 0"/>
+        </StackPanel>
+    </ControlTemplate>
 </ResourceDictionary>

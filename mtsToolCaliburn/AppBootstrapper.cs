@@ -111,11 +111,15 @@ namespace mtsToolCaliburn
 
             logService.Info("mtsToolCaliburn 启动中...", "Startup");
 
-            // 应用本地持久化主题偏好
+            // 应用本地持久化主题偏好（Purple / MetroBlue / Industrial）
             AppSettingsModel settings = configService.Current;
-            if (settings != null && string.Equals(settings.DefaultTheme, "Industrial", StringComparison.OrdinalIgnoreCase))
+            AppThemeKind savedTheme;
+            if (settings != null
+                && !string.IsNullOrWhiteSpace(settings.DefaultTheme)
+                && Enum.TryParse(settings.DefaultTheme, true, out savedTheme)
+                && savedTheme != AppThemeKind.Purple)
             {
-                themeService.ApplyTheme(AppThemeKind.Industrial);
+                themeService.ApplyTheme(savedTheme);
             }
 
             await DisplayRootViewForAsync<IShell>();

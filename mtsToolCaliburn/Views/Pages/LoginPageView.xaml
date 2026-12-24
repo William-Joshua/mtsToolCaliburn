@@ -36,7 +36,7 @@
             <Border Style="{StaticResource container}" Width="386">
                 <StackPanel Margin="48 40">
                     <Grid Height="33" Margin="0 0 0 28">
-                        <Image Name="purpleLogo" HorizontalAlignment="Left" Source="pack://SiteOfOrigin:,,,/Resources/Images/logo.png" Width="140" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <ContentControl Name="purpleLogo" HorizontalAlignment="Left" Template="{StaticResource BrandLogoFullTemplate}"/>
                     </Grid>
                     <Grid Height="22" Margin="0 0 0 6">
                         <TextBlock HorizontalAlignment="Left" Text="Hello! let's get started" Foreground="{DynamicResource ThemeTextPrimary}" FontFamily="ubuntu-medium" FontSize="16px" FontWeight="DemiBold"/>
