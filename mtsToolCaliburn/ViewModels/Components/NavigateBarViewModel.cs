@@ -20,6 +20,40 @@ namespace mtsToolCaliburn.ViewModels.Components
 
         public List<NavigateBarItemViewModel> NavBarItems { get; set; } = new List<NavigateBarItemViewModel>();
 
+        private bool _isExpanded = true;
+        public bool IsExpanded
+        {
+            get { return _isExpanded; }
+            set
+            {
+                if (_isExpanded == value)
+                {
+                    return;
+                }
+
+                _isExpanded = value;
+                NotifyOfPropertyChange(() => IsExpanded);
+                NotifyOfPropertyChange(() => ExpandedVisibility);
+                NotifyOfPropertyChange(() => CollapsedVisibility);
+                NotifyOfPropertyChange(() => UserCardRowHeight);
+            }
+        }
+
+        public Visibility ExpandedVisibility
+        {
+            get { return _isExpanded ? Visibility.Visible : Visibility.Collapsed; }
+        }
+
+        public Visibility CollapsedVisibility
+        {
+            get { return _isExpanded ? Visibility.Collapsed : Visibility.Visible; }
+        }
+
+        public GridLength UserCardRowHeight
+        {
+            get { return _isExpanded ? new GridLength(84) : new GridLength(0); }
+        }
+
         public NavigateBarViewModel(
             INavigationMenuRepository navigationMenuRepository,
             UserBusinessCardViewModel userBusinessCard,
@@ -67,6 +101,39 @@ namespace mtsToolCaliburn.ViewModels.Components
             if (e != null)
             {
                 e.Handled = true;
+            }
+        }
+
+        /// <summary>
+        /// 按当前激活页面的 pageUrl 同步高亮对应的一级菜单或二级子菜单（并标记所属父分组）。
+        /// </summary>
+        public void SetActiveByPageUrl(string pageUrl)
+        {
+            if (string.IsNullOrWhiteSpace(pageUrl))
+            {
+                return;
+            }
+
+            foreach (NavigateBarItemViewModel item in NavBarItems)
+            {
+                bool directMatch = string.Equals(item.NavItemUrlPage, pageUrl, StringComparison.OrdinalIgnoreCase);
+                bool childMatch = false;
+
+                if (item.NavigateSubMenuItems != null)
+                {
+                    foreach (NavigateSubItemMenu sub in item.NavigateSubMenuItems)
+                    {
+                        bool subMatched = string.Equals(sub.NavSubItemUrlPage, pageUrl, StringComparison.OrdinalIgnoreCase);
+                        sub.IsSelected = subMatched;
+                        if (subMatched)
+                        {
+                            childMatch = true;
+                        }
+                    }
+                }
+
+                item.IsSelected = directMatch;
+                item.IsGroupActive = directMatch || childMatch;
             }
         }
 
@@ -140,6 +207,38 @@ namespace mtsToolCaliburn.ViewModels.Components
         public string NavItemUrlPage { get; set; } = string.Empty;
         public bool NavPageEnableMasterTemplate { get; set; }
         public List<NavigateSubItemMenu> NavigateSubMenuItems { get; set; }
+
+        public bool HasSubMenus
+        {
+            get { return NavigateSubMenuItems != null && NavigateSubMenuItems.Count > 0; }
+        }
+
+        private bool _isSelected;
+        public bool IsSelected
+        {
+            get { return _isSelected; }
+            set
+            {
+                if (_isSelected == value) return;
+                _isSelected = value;
+                NotifyOfPropertyChange(() => IsSelected);
+            }
+        }
+
+        private bool _isGroupActive;
+        /// <summary>
+        /// 当前一级菜单本身被选中，或其下某个子菜单被选中（用于收起态图标栏高亮与父分组指示）。
+        /// </summary>
+        public bool IsGroupActive
+        {
+            get { return _isGroupActive; }
+            set
+            {
+                if (_isGroupActive == value) return;
+                _isGroupActive = value;
+                NotifyOfPropertyChange(() => IsGroupActive);
+            }
+        }
 
         private bool _isVisible = true;
         public bool IsVisible
@@ -254,6 +353,18 @@ namespace mtsToolCaliburn.ViewModels.Components
         public string NavParentGroupName { get; set; }
         public string NavSubItemUrlPage { get; set; } = string.Empty;
         public bool NavPageEnableMasterTemplate { get; set; }
+
+        private bool _isSelected;
+        public bool IsSelected
+        {
+            get { return _isSelected; }
+            set
+            {
+                if (_isSelected == value) return;
+                _isSelected = value;
+                NotifyOfPropertyChange(() => IsSelected);
+            }
+        }
 
         private bool _isVisible = true;
         public bool IsVisible

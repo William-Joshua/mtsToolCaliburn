@@ -40,20 +40,40 @@ namespace mtsToolCaliburn
                 }
 
                 _isNavBarExpanded = value;
+                if (NavBarItem != null)
+                {
+                    NavBarItem.IsExpanded = value;
+                }
                 NotifyOfPropertyChange(() => IsNavBarExpanded);
                 NotifyOfPropertyChange(() => NavBarColumnWidth);
                 NotifyOfPropertyChange(() => NavBarVisibility);
+                NotifyOfPropertyChange(() => FullLogoVisibility);
+                NotifyOfPropertyChange(() => MiniLogoVisibility);
             }
         }
 
         public GridLength NavBarColumnWidth
         {
-            get { return _isNavBarExpanded && !IsChromeHidden ? new GridLength(260) : new GridLength(0); }
+            get
+            {
+                if (IsChromeHidden) return new GridLength(0);
+                return _isNavBarExpanded ? new GridLength(260) : new GridLength(68);
+            }
         }
 
         public Visibility NavBarVisibility
         {
+            get { return !IsChromeHidden ? Visibility.Visible : Visibility.Collapsed; }
+        }
+
+        public Visibility FullLogoVisibility
+        {
             get { return _isNavBarExpanded && !IsChromeHidden ? Visibility.Visible : Visibility.Collapsed; }
+        }
+
+        public Visibility MiniLogoVisibility
+        {
+            get { return !_isNavBarExpanded && !IsChromeHidden ? Visibility.Visible : Visibility.Collapsed; }
         }
 
         private bool _isStandalonePageMode;
@@ -289,6 +309,33 @@ namespace mtsToolCaliburn
             if (homePage != null)
             {
                 await ActivateItemAsync(homePage, cancellationToken);
+                NavBarItem.SetActiveByPageUrl("Pages.DashboardPageViewModel");
+            }
+        }
+
+        /// <summary>
+        /// 导航栏处于收起（仅 ICON）状态时，点击任意图标：自动展开导航栏，若有子菜单则同步展开子菜单，否则直接跳转到对应页面。
+        /// </summary>
+        public async Task ExpandAndSelectIcon(NavigateBarItemViewModel item)
+        {
+            if (item == null)
+            {
+                return;
+            }
+
+            IsNavBarExpanded = true;
+
+            if (item.HasSubMenus)
+            {
+                item.ExpandSubMenu();
+            }
+            else if (!string.IsNullOrWhiteSpace(item.NavItemUrlPage))
+            {
+                await NavigateToTargetAsync(
+                    item.NavItemUrlPage,
+                    item.NavPageEnableMasterTemplate,
+                    item.NavItemNameTitle,
+                    item.NavItemNameTitle);
             }
         }
 
@@ -303,6 +350,12 @@ namespace mtsToolCaliburn
             NavigateBarItemViewModel navigateBarItemViewModel = sender as NavigateBarItemViewModel;
             if (navigateBarItemViewModel != null)
             {
+                if (navigateBarItemViewModel.HasSubMenus && string.IsNullOrWhiteSpace(navigateBarItemViewModel.NavItemUrlPage))
+                {
+                    navigateBarItemViewModel.VisibleSubMenuItems();
+                    return;
+                }
+
                 await NavigateToTargetAsync(
                     navigateBarItemViewModel.NavItemUrlPage,
                     navigateBarItemViewModel.NavPageEnableMasterTemplate,
@@ -328,6 +381,8 @@ namespace mtsToolCaliburn
             {
                 return;
             }
+
+            NavBarItem.SetActiveByPageUrl(pageUrl);
 
             if (!enableMasterTemplate)
             {

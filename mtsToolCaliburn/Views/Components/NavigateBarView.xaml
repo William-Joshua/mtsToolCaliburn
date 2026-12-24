@@ -10,17 +10,17 @@
              d:DesignHeight="800" d:DesignWidth="260">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="84"/>
+            <RowDefinition Height="{Binding UserCardRowHeight}"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- 导航栏顶部用户卡片 -->
-        <Grid Grid.Row="0">
+        <!-- 展开态：顶部用户卡片 -->
+        <Grid Grid.Row="0" Visibility="{Binding ExpandedVisibility}">
             <controls:ContentControlEx x:Name="UserBussinessCard"/>
         </Grid>
 
-        <!-- 导航菜单列表（已合并原 NavigateBarItemView，无需额外子视图查找） -->
-        <Grid Grid.Row="1">
+        <!-- 展开态：完整一级/二级导航菜单（带当前选中项高亮） -->
+        <Grid Grid.Row="1" Visibility="{Binding ExpandedVisibility}">
             <ItemsControl ItemsSource="{Binding NavBarItems}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -29,46 +29,84 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Grid Width="188" Background="Transparent" Cursor="Hand" Visibility="{Binding ItemVisibility}">
+                        <Grid Width="228" HorizontalAlignment="Center" Background="Transparent" Cursor="Hand" Visibility="{Binding ItemVisibility}">
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="56"/>
+                                <RowDefinition Height="48"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <!-- 一级菜单行 -->
-                            <Grid Grid.Row="0" Background="Transparent"
-                                  cal:Message.Attach="[Event MouseLeftButtonDown] = [Action Navigate2Screen($dataContext)]">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="18"/>
-                                    <ColumnDefinition Width="18"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0"
-                                           Text="{Binding NavItemNameTitle}"
-                                           VerticalAlignment="Center"
-                                           Foreground="{DynamicResource ThemeNavText}"
-                                           FontFamily="ubuntu-regular"
-                                           FontSize="14"/>
-                                <Grid Grid.Column="1"
-                                      Background="Transparent"
-                                      Visibility="{Binding SubItemArrowVisibility}"
-                                      cal:Message.Attach="[Event MouseLeftButtonDown] = [Action ToggleSubMenu($dataContext, $eventArgs)]">
-                                    <iconPacks:PackIconMaterial Kind="{Binding SubItemArrowKind}"
-                                                                Foreground="{DynamicResource ThemeTextMuted}"
+                            <!-- 一级菜单行（带悬停与选中加深背景效果，无边框） -->
+                            <Border Grid.Row="0" CornerRadius="6" Padding="12 0" Margin="0 2"
+                                    cal:Message.Attach="[Event MouseLeftButtonDown] = [Action Navigate2Screen($dataContext)]">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource ThemeHoverBg}"/>
+                                            </Trigger>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource ThemeHoverBg}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="22"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding NavItemNameTitle}"
+                                               VerticalAlignment="Center"
+                                               FontFamily="ubuntu-regular"
+                                               FontSize="14">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource ThemeNavText}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsGroupActive}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}"/>
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Grid Grid.Column="1"
+                                          Background="Transparent"
+                                          Visibility="{Binding SubItemArrowVisibility}"
+                                          cal:Message.Attach="[Event MouseLeftButtonDown] = [Action ToggleSubMenu($dataContext, $eventArgs)]">
+                                        <iconPacks:PackIconMaterial Kind="{Binding SubItemArrowKind}"
+                                                                    Foreground="{DynamicResource ThemeTextMuted}"
+                                                                    VerticalAlignment="Center"
+                                                                    HorizontalAlignment="Center"
+                                                                    Width="{Binding SubItemArrowKindSize}"
+                                                                    Height="{Binding SubItemArrowKindSize}"/>
+                                    </Grid>
+                                    <iconPacks:PackIconMaterial Kind="{Binding NavItemIconKind}"
+                                                                Grid.Column="2"
                                                                 VerticalAlignment="Center"
                                                                 HorizontalAlignment="Center"
-                                                                Width="{Binding SubItemArrowKindSize}"/>
+                                                                Width="18"
+                                                                Height="18">
+                                        <iconPacks:PackIconMaterial.Style>
+                                            <Style TargetType="iconPacks:PackIconMaterial">
+                                                <Setter Property="Foreground" Value="{DynamicResource ThemeNavIcon}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsGroupActive}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </iconPacks:PackIconMaterial.Style>
+                                    </iconPacks:PackIconMaterial>
                                 </Grid>
-                                <iconPacks:PackIconMaterial Kind="{Binding NavItemIconKind}"
-                                                            Grid.Column="2"
-                                                            Foreground="{DynamicResource ThemeNavIcon}"
-                                                            VerticalAlignment="Center"
-                                                            HorizontalAlignment="Center"
-                                                            Width="18"/>
-                            </Grid>
+                            </Border>
 
-                            <!-- 二级子菜单列表 -->
-                            <Grid Grid.Row="1">
+                            <!-- 二级子菜单列表（当前选中子菜单高亮：左侧主题色竖条 + 柔和背景 + 主题色加粗文字） -->
+                            <Grid Grid.Row="1" Margin="8 0 0 4">
                                 <ItemsControl ItemsSource="{Binding NavigateSubMenuItems}"
                                               Visibility="{Binding SubItemVisibility}">
                                     <ItemsControl.ItemsPanel>
@@ -78,32 +116,124 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Grid Height="37"
-                                                  Background="Transparent"
-                                                  Visibility="{Binding ItemVisibility}"
-                                                  cal:Message.Attach="[Event MouseLeftButtonDown] = [Action Navigate2Screen($dataContext)]">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="18"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                </Grid.ColumnDefinitions>
-                                                <iconPacks:PackIconMaterial Kind="ArrowRightThick"
-                                                                            Grid.Column="0"
-                                                                            Foreground="{DynamicResource ThemeTextMuted}"
-                                                                            VerticalAlignment="Center"
-                                                                            HorizontalAlignment="Center"
-                                                                            Width="6"/>
-                                                <TextBlock Grid.Column="1"
-                                                           Text="{Binding NavSubItemNameTitle}"
-                                                           VerticalAlignment="Center"
-                                                           Foreground="{DynamicResource ThemeNavText}"
-                                                           FontFamily="ubuntu-regular"
-                                                           FontSize="14"/>
-                                            </Grid>
+                                            <Border Height="36"
+                                                    CornerRadius="5"
+                                                    Padding="10 0"
+                                                    Margin="0 1"
+                                                    Visibility="{Binding ItemVisibility}"
+                                                    cal:Message.Attach="[Event MouseLeftButtonDown] = [Action Navigate2Screen($dataContext)]">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="Transparent"/>
+                                                        <Style.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource ThemeHoverBg}"/>
+                                                            </Trigger>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource ThemeHoverBg}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="18"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <iconPacks:PackIconMaterial Kind="ArrowRightThick"
+                                                                                Grid.Column="0"
+                                                                                VerticalAlignment="Center"
+                                                                                HorizontalAlignment="Center"
+                                                                                Width="8"
+                                                                                Height="8">
+                                                        <iconPacks:PackIconMaterial.Style>
+                                                            <Style TargetType="iconPacks:PackIconMaterial">
+                                                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextMuted}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </iconPacks:PackIconMaterial.Style>
+                                                    </iconPacks:PackIconMaterial>
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding NavSubItemNameTitle}"
+                                                               VerticalAlignment="Center"
+                                                               FontFamily="ubuntu-regular"
+                                                               FontSize="13.5"
+                                                               TextTrimming="CharacterEllipsis">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource ThemeNavText}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}"/>
+                                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+                                            </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </Grid>
                         </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+
+        <!-- 收起态（Mini-Rail 图标栏）：仅显示图标，点击图标自动展开导航栏并展开对应子菜单 -->
+        <Grid Grid.Row="1" Visibility="{Binding CollapsedVisibility}" Margin="0 10 0 0">
+            <ItemsControl ItemsSource="{Binding NavBarItems}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel HorizontalAlignment="Center"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Width="46"
+                                Height="46"
+                                Margin="0 4"
+                                CornerRadius="8"
+                                Cursor="Hand"
+                                Visibility="{Binding ItemVisibility}"
+                                ToolTip="{Binding NavItemNameTitle}"
+                                cal:Message.Attach="[Event MouseLeftButtonDown] = [Action ExpandAndSelectIcon($dataContext)]">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource ThemeHoverBg}"/>
+                                        </Trigger>
+                                        <DataTrigger Binding="{Binding IsGroupActive}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource ThemeHoverBg}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <iconPacks:PackIconMaterial Kind="{Binding NavItemIconKind}"
+                                                        Width="20" Height="20"
+                                                        VerticalAlignment="Center"
+                                                        HorizontalAlignment="Center">
+                                <iconPacks:PackIconMaterial.Style>
+                                    <Style TargetType="iconPacks:PackIconMaterial">
+                                        <Setter Property="Foreground" Value="{DynamicResource ThemeNavIcon}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsGroupActive}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </iconPacks:PackIconMaterial.Style>
+                            </iconPacks:PackIconMaterial>
+                        </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
