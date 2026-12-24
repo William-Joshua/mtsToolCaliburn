@@ -14,6 +14,7 @@ namespace mtsToolCaliburn.Commons
     public class ThemeService : IThemeService
     {
         private const string PurpleDictUri = "pack://application:,,,/Views/Themes/PurpleThemeDict.xaml";
+        private const string MetroBlueDictUri = "pack://application:,,,/Views/Themes/MetroBlueThemeDict.xaml";
         private const string IndustrialDictUri = "pack://application:,,,/Views/Themes/IndustrialThemeDict.xaml";
 
         private readonly IConfigService _configService;
@@ -35,12 +36,28 @@ namespace mtsToolCaliburn.Commons
                 return;
             }
 
-            // 1. 切换 MahApps.Metro 内置主题（Light.Purple <-> Dark.Amber）
-            string mahAppsTheme = theme == AppThemeKind.Industrial ? "Dark.Amber" : "Light.Purple";
+            // 1. 切换 MahApps.Metro 内置主题（Light.Purple / Light.Blue / Dark.Amber）
+            string mahAppsTheme;
+            string targetUri;
+            switch (theme)
+            {
+                case AppThemeKind.MetroBlue:
+                    mahAppsTheme = "Light.Blue";
+                    targetUri = MetroBlueDictUri;
+                    break;
+                case AppThemeKind.Industrial:
+                    mahAppsTheme = "Dark.Amber";
+                    targetUri = IndustrialDictUri;
+                    break;
+                default:
+                    mahAppsTheme = "Light.Purple";
+                    targetUri = PurpleDictUri;
+                    break;
+            }
+
             ThemeManager.Current.ChangeTheme(Application.Current, mahAppsTheme);
 
             // 2. 热替换项目自定义语义颜色字典
-            string targetUri = theme == AppThemeKind.Industrial ? IndustrialDictUri : PurpleDictUri;
             Collection<ResourceDictionary> merged = Application.Current.Resources.MergedDictionaries;
 
             ResourceDictionary existing = merged.FirstOrDefault(d =>
@@ -77,7 +94,20 @@ namespace mtsToolCaliburn.Commons
 
         public void ToggleTheme()
         {
-            ApplyTheme(CurrentTheme == AppThemeKind.Purple ? AppThemeKind.Industrial : AppThemeKind.Purple);
+            AppThemeKind next;
+            switch (CurrentTheme)
+            {
+                case AppThemeKind.Purple:
+                    next = AppThemeKind.MetroBlue;
+                    break;
+                case AppThemeKind.MetroBlue:
+                    next = AppThemeKind.Industrial;
+                    break;
+                default:
+                    next = AppThemeKind.Purple;
+                    break;
+            }
+            ApplyTheme(next);
         }
     }
 }

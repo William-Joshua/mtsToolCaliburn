@@ -10,11 +10,9 @@
     <Grid VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20">
         <Border Style="{StaticResource container}">
             <StackPanel Margin="48 40" Width="320">
-                <Image Source="pack://SiteOfOrigin:,,,/Resources/Images/logo.png"
-                       Width="140" Height="28"
-                       HorizontalAlignment="Left"
-                       Margin="0 0 0 28"
-                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                <ContentControl Template="{StaticResource BrandLogoFullTemplate}"
+                                HorizontalAlignment="Left"
+                                Margin="0 0 0 28"/>
 
                 <TextBlock Text="New here?"
                            FontSize="20"

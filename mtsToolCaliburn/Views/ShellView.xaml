@@ -58,8 +58,17 @@
                     </Style>
                 </Border.Style>
                 <Grid>
-                    <Image Name="purpleLogo" Visibility="{Binding FullLogoVisibility}" Source="pack://SiteOfOrigin:,,,/Resources/Images/logo.png" Width="140" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <Image Name="purpleLogoMini" Visibility="{Binding MiniLogoVisibility}" Source="pack://SiteOfOrigin:,,,/Resources/Images/logo-mini.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <ContentControl Name="purpleLogo"
+                                    Visibility="{Binding FullLogoVisibility}"
+                                    Template="{StaticResource BrandLogoFullTemplate}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"/>
+                    <ContentControl Name="purpleLogoMini"
+                                    Visibility="{Binding MiniLogoVisibility}"
+                                    Template="{StaticResource BrandLogoMiniTemplate}"
+                                    Width="28" Height="28"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"/>
                 </Grid>
             </Border>
             <Grid Grid.Column="1">

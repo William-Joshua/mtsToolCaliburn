@@ -239,7 +239,15 @@ namespace mtsToolCaliburn
 
         public string ThemeToggleText
         {
-            get { return IsIndustrialTheme ? "工业风 · 切换 Purple" : "Purple · 切换工业风"; }
+            get
+            {
+                switch (_themeService.CurrentTheme)
+                {
+                    case AppThemeKind.MetroBlue: return "蓝白 Metro · 切工业风";
+                    case AppThemeKind.Industrial: return "工业风 · 切 Purple";
+                    default: return "Purple · 切蓝白 Metro";
+                }
+            }
         }
 
         public void ToggleTheme()
