@@ -1,6 +1,9 @@
 # mtsToolCaliburn
 
-基于 **WPF (.NET Framework 4.8)** + **Caliburn.Micro 5** + **MahApps.Metro 3** 的桌面后台管理组件库与工业级演示工作台，支持 **Purple（浅色紫）/ Industrial（深灰工业风）** 双主题实时切换，集成 **LiveCharts2**、**GMap.NET（高德地图）**、**AvalonEdit**、**Nodify**、**DataGridExtensions** 等开源免费（MIT/Apache）生态组件。
+> [!IMPORTANT]
+> **设计致谢与版权声明**：本项目中的 **Purple 主题界面风格与基础布局** 是对开源项目 [**BootstrapDash / PurpleAdmin-Free-Admin-Template**](https://github.com/BootstrapDash/PurpleAdmin-Free-Admin-Template.git)（MIT License）的 **WPF 桌面端复刻**，在此向原作者与开源社区致谢。
+
+基于 **WPF (.NET Framework 4.8)** + **Caliburn.Micro 5** + **MahApps.Metro 3** 的桌面后台管理组件库与工业级演示工作台，支持 **Purple（浅色紫）/ MetroBlue（原生蓝白）/ Industrial（深灰工业风）** 三主题实时切换，集成 **LiveCharts2**、**GMap.NET（高德地图）**、**AvalonEdit**、**Nodify**、**DataGridExtensions** 等开源免费（MIT/Apache）生态组件。
 
 > **分支说明**：
 > - `master`（默认推荐）：目标框架 **`.NET Framework 4.8`**，包含完整功能与 `Nodify 6.5.0` 无限画布节点流编排；
